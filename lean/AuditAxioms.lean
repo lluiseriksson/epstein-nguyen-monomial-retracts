@@ -1,0 +1,20 @@
+import MonomialRetracts
+
+#print axioms MonomialRetracts.cauchy_binet
+#print axioms MonomialRetracts.det_mul
+#print axioms MonomialRetracts.exists_invertible_principal_minor_local
+#print axioms MonomialRetracts.exists_invertible_principal_minor_field
+#print axioms MonomialRetracts.exists_mat_inv_of_isUnit_det
+#print axioms MonomialRetracts.noetherian_auto_sandwich
+#print axioms MonomialRetracts.steinitz_same_card_spans
+#print axioms MonomialRetracts.findim_auto_sandwich
+#print axioms MonomialRetracts.coord_proj_monomial_ideal
+#print axioms MonomialRetracts.weighted_cotangent_surj_implies_surj
+#print axioms MonomialRetracts.epstein_nguyen_conjecture_6_1_local
+#print axioms MonomialRetracts.epstein_nguyen_conjecture_6_1_field_graded
+#print axioms MonomialRetracts.sharpness_strictness_hierarchy
+#print axioms MonomialRetracts.epstein_nguyen_example_5_6_F5
+#print axioms MonomialRetracts.ungraded_counterexample_exact
+#print axioms MonomialRetracts.pid_Z_counterexamples
+#print axioms MonomialRetracts.nonlocal_product_ring_counterexample
+#print axioms MonomialRetracts.non_monomial_homogeneous_no_base
