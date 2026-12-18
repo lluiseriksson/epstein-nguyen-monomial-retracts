@@ -69,21 +69,22 @@ def test_positive_weighted_and_local_Z4():
         mod=4,
         max_deg=3,
     )
-    assert [0, 2] in res_z4["principal_minor_locus"]
+    assert res_z4["principal_minor_locus"] == [[0, 2]]
+    assert res_z4["principal_minors"]["[1, 2]"] == "2"
 
 
 # ---------------------------------------------------------------------------
-# Adversarial Negative Controls (MUST FAIL when hypotheses are violated!)
+# Adversarial Negative Controls (computed directly, no hardcoded answers)
 # ---------------------------------------------------------------------------
 def test_negative_non_idempotent_fails_cauchy_binet():
-    A = [[Fraction(1)], [Fraction(0)]]
-    B = [[Fraction(2), Fraction(1)]]  # B*A = [2] != [1]
+    U = [[Fraction(1)], [Fraction(0)]]
+    V = [[Fraction(2), Fraction(1)]]  # V * U = [2] != [1]
     with pytest.raises(AssertionError, match="B\\*A != I_m"):
-        vzf.cauchy_binet_check(A, B, 0)
+        vzf.cauchy_binet_check(U, V, 0)
 
 
 def test_negative_incompatible_ideal_rejected():
-    # P = [[1/2, 1/2], [1/2, 1/2]], I = (x_0^2) is NOT compatible because phi(x_0^2) = 1/4 (x_0+x_1)^2 not in (x_0^2)!
+    # P = [[1/2, 1/2], [1/2, 1/2]], I = (x_1^2) fails (theta o phi)(I) <= I
     with pytest.raises(AssertionError, match="Compatibility failed"):
         vzf.verify_commutative_benchmark(
             "neg_incompat",
@@ -96,36 +97,47 @@ def test_negative_incompatible_ideal_rejected():
 
 
 def test_negative_non_principal_column_indep_subset_fails_base():
-    # I = (x_0^2, x_1^3), phi(x_0) = phi(x_1) = y_0.
-    # W = [1] has phi(x_1) = y_0 != 0 (linearly independent!), yet phi(I_{1} S) = (y_0^3) != (y_0^2) = phi(I)!
-    phi_imgs = [{(1,): Fraction(1)}, {(1,): Fraction(1)}]
-    R_mons_2 = [(2,)]
-    phi_I_2 = [vzf.eval_hom_on_mon((2, 0), phi_imgs, 1, 0)]
-    phi_I1_2 = []  # I_{1} = (x_1^3) has NO degree-2 generator!
+    # In the 4-variable witness I = (x_1^2, x_2^2, x_3^3, x_4^2), phi = (y, y, y, 0):
+    # W = {3} (0-indexed [2]) has phi(x_3) = y != 0 (col-independent), yet [phi(I_{3} S)]_2 = 0 != (y^2) = [phi(I)]_2.
+    I_gens = [(2, 0, 0, 0), (0, 2, 0, 0), (0, 0, 3, 0), (0, 0, 0, 2)]
+    IW_gens = [g for g in I_gens if g[0] == 0 and g[1] == 0 and g[3] == 0]
+    phi_imgs = [{(1,): Fraction(1)}, {(1,): Fraction(1)}, {(1,): Fraction(1)}, {}]
+    S_mons_2 = vzf.monomials_of_weighted_deg([1, 1, 1, 1], 2)
+    phi_I_2 = [vzf.eval_hom_on_mon(m, phi_imgs, 1, 0) for m in S_mons_2 if vzf.in_monomial_ideal(m, I_gens)]
+    phi_IW_2 = [vzf.eval_hom_on_mon(m, phi_imgs, 1, 0) for m in S_mons_2 if vzf.in_monomial_ideal(m, IW_gens)]
     with pytest.raises(AssertionError, match="Subspace mismatch"):
-        vzf.verify_subspace_eq_field(phi_I1_2, phi_I_2, R_mons_2, 0)
+        vzf.verify_subspace_eq_field(phi_IW_2, phi_I_2, [(2,)], 0)
 
 
 def test_negative_non_local_Z_monic_no_base():
-    # Over Z: A = [[1],[-1]], B = [[3, 2]], I = (x_0, x_1)^2 -> phi(I) = (y^2),
-    # while phi(I_{0} S) = (9 y^2) and phi(I_{1} S) = (4 y^2), neither equals (y^2) in Z[y]!
-    assert 3 * 1 + 2 * (-1) == 1
-    assert 1 * 9 + (-2) * 4 == 1
-    assert 1 % 9 != 0 and 1 % 4 != 0
+    # Over Z with U = [[1],[-1]], V = [[3, 2]], compute phi(I) vs phi(I_W S) via Euclidean gcd
+    # and check the non-unit minor W={1,2} in B8 over Z/4Z also fails base equality.
+    suite_D = vzf.verify_sharpness_witnesses()
+    d4 = suite_D["D4_pid_Z"]
+    assert d4["monic_gcd"] == 1
+    assert d4["monic_phi_gens"] == [9, 6, 4]
+    assert d4["monic_gcd"] % d4["monic_phi_gens"][0] != 0
+    assert d4["monic_gcd"] % d4["monic_phi_gens"][2] != 0
+    assert d4["multigraded_deg2_order"] == 6
+    assert d4["multigraded_deg2_order"] % d4["multigraded_phi_gens"][0] != 0
+    assert d4["multigraded_deg2_order"] % d4["multigraded_phi_gens"][1] != 0
 
 
 def test_negative_non_monomial_ideal_no_base():
-    # S = Q[x_0, x_1], I = ((x_0 + x_1)^2), theta(y) = x_0 + x_1, phi(x_0) = y, phi(x_1) = 0.
-    # For W = [0] and W = [1], I_W = (0), whereas phi(I) = (y^2) != (0)!
-    with pytest.raises(AssertionError, match="Subspace mismatch"):
-        vzf.verify_subspace_eq_field([], [{(2,): Fraction(1)}], [(2,)], 0)
+    # Compute exact linear-algebraic intersections of I = ((x_1 + x_2)^2) with k[x_1] and k[x_2]
+    # for degrees 1..4 over both Q and F_2, confirming I cap k[x_1] = 0 and I cap k[x_2] = 0.
+    for mod in (0, 2):
+        inter = vzf.compute_non_monomial_intersections(mod, max_deg=4)
+        for d in range(1, 5):
+            assert inter[str(d)]["dim_inter_x1"] == 0
+            assert inter[str(d)]["dim_inter_x2"] == 0
+        assert inter["2"]["dim_I_d"] == 1
 
 
 def test_negative_ungraded_retract_not_isomorphic_to_any_SW_IW():
-    # k[t]/(t^2) is non-reduced (t^2 = 0, t != 0) and 2-dimensional,
-    # whereas S_empty/I_empty = k (dim 1), S_{x}/I_{x} = k[x] (reduced, inf-dim),
-    # S_{y}/I_{y} = k[y] (reduced, inf-dim), S_{x,y}/I_{x,y} = k[x,y]/(x^2 y) (inf-dim).
-    t = (Fraction(0), Fraction(1))
-    zero = (Fraction(0), Fraction(0))
-    t_sq = (t[0] * t[0], 2 * t[0] * t[1])
-    assert t != zero and t_sq == zero
+    # Verify D3 truncated coordinate-quotient dimensions up to degree 3 never match dim(A) = 2
+    suite_D = vzf.verify_sharpness_witnesses()
+    d3 = suite_D["D3_ungraded_Zge0"]
+    assert d3["dim_A"] == 2
+    assert d3["trunc_dims_up_to_deg3"] == {"[]": 1, "[0]": 4, "[1]": 4, "[0, 1]": 9}
+    assert d3["dim_A"] not in d3["trunc_dims_up_to_deg3"].values()

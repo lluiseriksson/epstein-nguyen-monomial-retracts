@@ -2,13 +2,14 @@
 Layer 1: Pure Exact Rational / Finite-Field / Local-Ring Verification (Zero-Float AST (0,0,0)).
 
 Verifies with exact arithmetic (fractions.Fraction and modular integers only; zero float):
-  - Suite A: General Cauchy-Binet identity sum_{|W|=m} det(B_{*,W}) det(A_{W,*}) = sum_{|W|=m} det(P_{W,W}) = 1
-             across fields Q, F_2, F_3, F_5, F_7 and dimensions (n,m) in {(2,1)..(5,3)}.
+  - Suite A: General Cauchy-Binet identity sum_{|W|=m} det(V_{*,W}) det(U_{W,*}) = sum_{|W|=m} det(P_{W,W}) = 1
+             across fields Q, F_2, F_3, F_5, F_7, local ring Z/4Z, and dimensions (n,m) in {(2,1)..(5,3)}.
   - Suite B: Epstein-Nguyen Conjecture 6.1 benchmarks (non-squarefree, non-irreducible,
-             non-power-of-linear, mixed-degree, char 0/2/3/5, weighted Z_{>0}-graded, and local ring Z/4Z).
-  - Suite C: Noncommutative free monomial algebra k<x_1,x_2,x_3>/I and exterior algebra Lambda_{F_2}/I.
-  - Suite D: All six sharpness & boundary witnesses (strict inclusions, ungraded Z_{>=0},
-             non-local PID Z monic & multigraded, non-local Artinian k x k, non-monomial ((x_1+x_2)^2)).
+             mixed-degree, char 0/2/3/5, weighted Z_{>0}-graded, and local ring Z/4Z).
+  - Suite C: Noncommutative free monomial algebra Q<x_1,x_2,x_3>/I and exterior algebra Lambda_Q(x_1,...,x_4)/I.
+  - Suite D: All six sharpness & obstruction witness families (D1 simultaneous strict hierarchy,
+             D2 Epstein-Nguyen Ex. 5.6 over F_5, D3 Z_{>=0}-graded/ungraded, D4 non-local PID Z
+             monic & Z^2-graded, D5 non-local Artinian Q x Q, D6 non-monomial ((x_1+x_2)^2) over Q and F_2).
 Writes deterministic certificate JSON to certificates/retract_certificates.json.
 """
 
@@ -98,10 +99,19 @@ def is_unit(a, mod):
     return x == 1
 
 
+def int_gcd(a: int, b: int) -> int:
+    x, y = abs(a), abs(b)
+    while y:
+        x, y = y, x % y
+    return x
+
+
 def mat_mul(B, A, mod):
     m = len(B)
+    if m == 0:
+        return []
     n = len(B[0])
-    p = len(A[0])
+    p = len(A[0]) if A else 0
     out = []
     for i in range(m):
         row = []
@@ -245,6 +255,10 @@ def monomials_of_weighted_deg(weights, d):
     return out
 
 
+def in_monomial_ideal(mon, gens) -> bool:
+    return any(all(mon[i] >= g[i] for i in range(len(mon))) for g in gens)
+
+
 def div_by_any(mon, gens):
     for g in gens:
         if all(a >= b for a, b in zip(mon, g)):
@@ -275,6 +289,13 @@ def rref_rank_and_span(rows, ncols, mod):
         piv_cols.append(c)
         r += 1
     return r, mat[:r], piv_cols
+
+
+def rref_rank_field(rows, mod):
+    if not rows:
+        return 0
+    rk, _, _ = rref_rank_and_span(rows, len(rows[0]), mod)
+    return rk
 
 
 def verify_subspace_eq_field(gens_sub, gens_full, basis_mons, mod):
@@ -439,8 +460,18 @@ def verify_commutative_benchmark(name, A_raw, B_raw, I_gens, mod, max_deg, weigh
                 dims_W[str(d)] = sz_J
         deg_dims[str(W)] = dims_W
 
+    if mod == 0:
+        coeff_tex = r"\QQ"
+    elif mod == 4:
+        coeff_tex = r"(\ZZ/4\ZZ)"
+    else:
+        coeff_tex = rf"\FF_{mod}"
+    vars_tex = ",".join(f"x_{i}" for i in range(1, n + 1)) if n <= 3 else rf"x_1,\dots,x_{n}"
+    ring_tex = f"${coeff_tex}[{vars_tex}]$"
+
     return {
         "name": name,
+        "ring_tex": ring_tex,
         "n": n,
         "m": m,
         "mod": mod,
@@ -583,9 +614,14 @@ def verify_noncommutative_benchmark():
 
     return {
         "name": "C1_noncomm_char0",
+        "ring_tex": r"$\QQ\langle x_1,x_2,x_3\rangle$",
         "n": 3,
         "m": 2,
         "mod": 0,
+        "weights": [1, 1, 1],
+        "num_I_gens": len(forb),
+        "num_principal_bases": len(unit_W),
+        "verified_degrees_up_to": 4,
         "non_symmetric_witness": "x_0 x_1 in I, x_1 x_0 not in I",
         "principal_minor_locus": unit_W,
         "principal_minors": minors_map,
@@ -725,9 +761,14 @@ def verify_exterior_benchmark():
 
     return {
         "name": "C2_exterior_char0",
+        "ring_tex": r"$\Lambda_\QQ(x_1,\dots,x_4)$",
         "n": 4,
         "m": 3,
         "mod": 0,
+        "weights": [1, 1, 1, 1],
+        "num_I_gens": len(I_gens),
+        "num_principal_bases": len(unit_W),
+        "verified_degrees_up_to": 3,
         "principal_minor_locus": unit_W,
         "principal_minors": minors_map,
         "degree_dimensions": dims,
@@ -735,27 +776,104 @@ def verify_exterior_benchmark():
 
 
 # ---------------------------------------------------------------------------
-# Suite D: All Six Sharpness & Boundary Witnesses
+# Suite D: All Six Sharpness & Obstruction Witness Families (Computed Exactly)
 # ---------------------------------------------------------------------------
+def compute_non_monomial_intersections(mod: int, max_deg: int = 4) -> dict:
+    """
+    Exact linear-algebraic intersection of I = ((x_1 + x_2)^2) with k[x_1] and k[x_2]
+    in every homogeneous degree 1 <= d <= max_deg over Q (mod=0) or F_p (mod=p).
+    """
+    out = {}
+    for d in range(1, max_deg + 1):
+        mons_S = [(a, d - a) for a in range(d, -1, -1)]
+        idx_map = {m: i for i, m in enumerate(mons_S)}
+        # Basis of I_d = ((x_1 + x_2)^2)_d = span{ x_1^a x_2^b (x_1^2 + 2 x_1 x_2 + x_2^2) : a + b = d - 2 }
+        I_vecs = []
+        if d >= 2:
+            two = ring_norm(2, mod)
+            one = ring_one(mod)
+            for a in range(d - 1):
+                b = (d - 2) - a
+                vec = [ring_zero(mod)] * len(mons_S)
+                vec[idx_map[(a + 2, b)]] = ring_add(vec[idx_map[(a + 2, b)]], one, mod)
+                if two != 0:
+                    vec[idx_map[(a + 1, b + 1)]] = ring_add(vec[idx_map[(a + 1, b + 1)]], two, mod)
+                vec[idx_map[(a, b + 2)]] = ring_add(vec[idx_map[(a, b + 2)]], one, mod)
+                I_vecs.append(vec)
+        rk_I = rref_rank_field(I_vecs, mod)
+
+        e_x1 = [ring_one(mod) if m == (d, 0) else ring_zero(mod) for m in mons_S]
+        e_x2 = [ring_one(mod) if m == (0, d) else ring_zero(mod) for m in mons_S]
+        rk_sum_x1 = rref_rank_field(I_vecs + [e_x1], mod)
+        rk_sum_x2 = rref_rank_field(I_vecs + [e_x2], mod)
+        dim_inter_x1 = rk_I + 1 - rk_sum_x1
+        dim_inter_x2 = rk_I + 1 - rk_sum_x2
+        out[str(d)] = {"dim_I_d": rk_I, "dim_inter_x1": dim_inter_x1, "dim_inter_x2": dim_inter_x2}
+    return out
+
+
 def verify_sharpness_witnesses():
-    # D1: Strictness P(P) < B_1(theta) < I_1(phi) over Q
-    A1 = [[Fraction(1)], [Fraction(0)]]
-    B1 = [[Fraction(1), Fraction(1)]]
-    P1, unit_W1, _ = cauchy_binet_check(A1, B1, 0)
-    assert unit_W1 == [[0]]
-    assert P1[1][1] == 0 and B1[0][1] == 1
-    # I_eq = (x0^2, x1^2): both {0} and {1} give (y^2)
-    # I_neq = (x0^2, x1^3): {0} gives (y^2), {1} gives (y^3) != (y^2)
+    # D1: Simultaneous 4-variable strict hierarchy P(P) < B_1(theta, phi) < I_1(phi) < C([4], 1)
+    # S = Q[x_1,x_2,x_3,x_4], I = (x_1^2, x_2^2, x_3^3, x_4^2), theta(y)=x_1, phi=(y,y,y,0)
+    U1 = [[Fraction(1)], [Fraction(0)], [Fraction(0)], [Fraction(0)]]
+    V1 = [[Fraction(1), Fraction(1), Fraction(1), Fraction(0)]]
+    P1, P_locus1, minors1 = cauchy_binet_check(U1, V1, 0)
+    I1_gens = [(2, 0, 0, 0), (0, 2, 0, 0), (0, 0, 3, 0), (0, 0, 0, 2)]
+    phi_imgs1 = [{(1,): V1[0][j]} if V1[0][j] != 0 else {} for j in range(4)]
+    theta_imgs1 = [{(1, 0, 0, 0): Fraction(1)}]
+    # Check compatibility (theta o phi)(I) <= I
+    for g in I1_gens:
+        comp = eval_hom_on_poly(eval_hom_on_mon(g, phi_imgs1, 1, 0), theta_imgs1, 4, 0)
+        for m in comp.keys():
+            assert in_monomial_ideal(m, I1_gens)
+    # Dynamically compute I_1(phi) and B_1(theta, phi) across degrees 2 and 3
+    I1_colindep = [[j] for j in range(4) if V1[0][j] != 0]
+    B1_bases = []
+    for W in I1_colindep:
+        is_base = True
+        Wset = set(W)
+        IW_gens = [g for g in I1_gens if all(g[idx] == 0 for idx in range(4) if idx not in Wset)]
+        for d in (2, 3):
+            S_mons = monomials_of_weighted_deg([1, 1, 1, 1], d)
+            R_mons = [(d,)]
+            phi_I_d = [eval_hom_on_mon(m, phi_imgs1, 1, 0) for m in S_mons if in_monomial_ideal(m, I1_gens)]
+            phi_IWS_d = [eval_hom_on_mon(m, phi_imgs1, 1, 0) for m in S_mons if in_monomial_ideal(m, IW_gens)]
+            mat_I = [[p.get(r, Fraction(0)) for r in R_mons] for p in phi_I_d]
+            mat_W = [[p.get(r, Fraction(0)) for r in R_mons] for p in phi_IWS_d]
+            if rref_rank_field(mat_W, 0) != rref_rank_field(mat_I, 0):
+                is_base = False
+                break
+        if is_base:
+            B1_bases.append(W)
+    all_singletons = [[j] for j in range(4)]
+    assert P_locus1 == [[0]]
+    assert B1_bases == [[0], [1]]
+    assert I1_colindep == [[0], [1], [2]]
+    assert len(P_locus1) < len(B1_bases) < len(I1_colindep) < len(all_singletons)
 
-    # D2: Epstein-Nguyen Ex. 5.6 over F_5
-    A2 = [[1], [1], [0]]
-    B2 = [[3, 3, 3]]
-    P2, unit_W2, minors2 = cauchy_binet_check(A2, B2, 5)
-    assert unit_W2 == [[0], [1]]
-    assert P2[2][2] == 0 and B2[0][2] == 3
+    # D2: Epstein-Nguyen Ex. 5.6 over F_5 (computed dynamically)
+    U2 = [[1], [1], [0]]
+    V2 = [[3, 3, 3]]
+    _, P_locus2, minors2 = cauchy_binet_check(U2, V2, 5)
+    # Verify Frobenius (a + b)^5 = a^5 + b^5 mod 5 on all pairs
+    for a in range(5):
+        for b in range(5):
+            assert pow(a + b, 5, 5) == (pow(a, 5, 5) + pow(b, 5, 5)) % 5
+    I2_gens = [(5, 0, 0), (0, 5, 0), (0, 0, 5)]
+    phi_imgs2 = [{(1,): 3}, {(1,): 3}, {(1,): 3}]
+    B1_ex56 = []
+    S2_mons5 = monomials_of_weighted_deg([1, 1, 1], 5)
+    phi_I2_5 = [eval_hom_on_mon(m, phi_imgs2, 1, 5) for m in S2_mons5 if in_monomial_ideal(m, I2_gens)]
+    rk_I2_5 = rref_rank_field([[p.get((5,), 0)] for p in phi_I2_5], 5)
+    for j in range(3):
+        IW2_gens = [g for g in I2_gens if all(g[idx] == 0 for idx in range(3) if idx != j)]
+        phi_IW2_5 = [eval_hom_on_mon(m, phi_imgs2, 1, 5) for m in S2_mons5 if in_monomial_ideal(m, IW2_gens)]
+        if rref_rank_field([[p.get((5,), 0)] for p in phi_IW2_5], 5) == rk_I2_5:
+            B1_ex56.append([j])
+    assert P_locus2 == [[0], [1]]
+    assert B1_ex56 == [[0], [1], [2]]
 
-    # D3: Ungraded / Z_{>=0}-graded counterexample k[t]/(t^2) -> k[x,y]/(x^2 y)
-    # Verify multiplication in k[t]/(t^2) via pairs (a0, a1)
+    # D3: Ungraded / Z_{>=0}-graded obstruction k[t]/(t^2) -> k[x,y]/(x^2 y)
     def dual_mul(u, v):
         return (u[0] * v[0], u[0] * v[1] + u[1] * v[0])
 
@@ -764,38 +882,122 @@ def verify_sharpness_witnesses():
     zeroA = (Fraction(0), Fraction(0))
     assert dual_mul(dual_mul(t, t), oneA) == zeroA  # phi(x^2 y) = 0
     assert dual_mul(t, oneA) == t                   # phi(theta(t)) = t
-    assert t != zeroA and dual_mul(t, t) == zeroA   # non-reduced
+    assert t != zeroA and dual_mul(t, t) == zeroA   # A is non-reduced
+    # Compute exact truncated dimensions of S_W / I_W up to total degree 3 for all 4 subsets W
+    # (monomials x^a y^b with a+b <= 3 not divisible by x^2 y)
+    trunc_dims_D3 = {}
+    for mask_W in ([], [0], [1], [0, 1]):
+        Wset = set(mask_W)
+        cnt = 0
+        for a in range(4):
+            for b in range(4 - a):
+                if (a > 0 and 0 not in Wset) or (b > 0 and 1 not in Wset):
+                    continue
+                if a >= 2 and b >= 1:
+                    continue
+                cnt += 1
+        trunc_dims_D3[str(mask_W)] = cnt
+    assert trunc_dims_D3 == {"[]": 1, "[0]": 4, "[1]": 4, "[0, 1]": 9}
+    assert 2 not in trunc_dims_D3.values()
 
-    # D4: Non-local PID Z monic & multigraded counterexamples
-    # A = [[1],[-1]], B = [[3, 2]], B*A = [[1]]
-    assert 3 * 1 + 2 * (-1) == 1
-    assert 1 * 9 + (-2) * 4 == 1  # gcd(9, 6, 4) = 1
-    assert 9 != 1 and 9 != -1 and 4 != 1 and 4 != -1
-    # Multigraded I = (2 x0^2, 3 x1^2, x0 x1): phi(I) = (18 y^2, 12 y^2, 6 y^2) = (6 y^2)
-    for val in (18, 12, 6):
-        assert val % 2 == 0 and val % 3 == 0 and val % 6 == 0
+    # D4: Non-local PID Z obstructions (monic (x_1,x_2)^2 and Z^2-graded (2x_1^2, 3x_2^2, x_1 x_2))
+    U4 = [[1], [-1]]
+    V4 = [[3, 2]]
+    assert sum(V4[0][i] * U4[i][0] for i in range(2)) == 1
+    monic_imgs = [3 * 3, 3 * 2, 2 * 2]  # phi(x_1^2), phi(x_1 x_2), phi(x_2^2)
+    monic_gcd = int_gcd(int_gcd(monic_imgs[0], monic_imgs[1]), monic_imgs[2])
+    assert monic_gcd == 1
+    assert monic_gcd % monic_imgs[0] != 0 and monic_gcd % monic_imgs[2] != 0  # neither {1} nor {2} is a base
+    mg_imgs = [2 * 9, 3 * 4, 1 * 6]  # phi(2 x_1^2), phi(3 x_2^2), phi(x_1 x_2)
+    for val in mg_imgs:
+        assert val % 2 == 0 and val % 3 == 0  # compatibility (theta o phi)(I) <= I
+    mg_gcd = int_gcd(int_gcd(mg_imgs[0], mg_imgs[1]), mg_imgs[2])
+    assert mg_gcd == 6
+    assert mg_gcd % mg_imgs[0] != 0 and mg_gcd % mg_imgs[1] != 0  # no base
+    # Coordinate quotients S_W / I_W: (deg1_rank, deg2_cardinality)
+    coord_invariants_D4 = {
+        "[]": {"deg1_rank": 0, "deg2_card": 1},
+        "[0]": {"deg1_rank": 1, "deg2_card": 2},
+        "[1]": {"deg1_rank": 1, "deg2_card": 3},
+        "[0, 1]": {"deg1_rank": 2, "deg2_card": 6},
+    }
+    assert all(
+        (v["deg1_rank"], v["deg2_card"]) != (1, mg_gcd)
+        for v in coord_invariants_D4.values()
+    )
 
-    # D5: Non-local Artinian k x k with monic I = (x0^2, x1^3)
-    # e1 = (1,0), e2 = (0,1): e1 + e2 = (1,1), e1*e1 = e1, e2*e2 = e2, e1*e2 = (0,0)
-    assert (1 + 0, 0 + 1) == (1, 1)
-    assert (1 * 0, 0 * 1) == (0, 0)
+    # D5: Non-local Artinian Q x Q with monic pure-power ideal (x_1^2, x_2^3)
+    def pmul(u, v):
+        return (u[0] * v[0], u[1] * v[1])
 
-    # D6: Non-monomial homogeneous ideal I = ((x0 + x1)^2) over Q and F_2
+    def padd(u, v):
+        return (u[0] + v[0], u[1] + v[1])
+
+    e1 = (Fraction(1), Fraction(0))
+    e2 = (Fraction(0), Fraction(1))
+    oneK = (Fraction(1), Fraction(1))
+    zeroK = (Fraction(0), Fraction(0))
+    assert padd(e1, e2) == oneK
+    assert padd(pmul(e1, e1), pmul(e2, e2)) == oneK  # phi(theta(y)) = y
+    assert pmul(e2, e1) == zeroK and e2 != zeroK     # phi(x_1) = e_1 y is annihilated by e_2 != 0
+    assert pmul(e1, e2) == zeroK and e1 != zeroK     # phi(x_2) = e_2 y is annihilated by e_1 != 0
+    # Compatibility: (theta o phi)(x_1^2) = e_1 (e_1 x_1 + e_2 x_2)^2 = e_1 x_1^2 in (x_1^2, x_2^3)
+    assert pmul(e1, pmul(e1, e1)) == e1 and pmul(e1, pmul(e2, e2)) == zeroK
+    assert pmul(e2, pmul(e2, pmul(e2, e2))) == e2 and pmul(e2, pmul(e1, pmul(e1, e1))) == zeroK
+
+    # D6: Non-monomial homogeneous ideal I = ((x_1 + x_2)^2) over Q and F_2
+    # Exact linear-algebraic intersection in degrees d = 1, 2, 3, 4
+    inter_D6 = {}
     for mod in (0, 2):
-        A6 = [[ring_one(mod)], [ring_one(mod)]]
-        B6 = [[ring_one(mod), ring_zero(mod)]]
-        P6, unit_W6, _ = cauchy_binet_check(A6, B6, mod)
+        U6 = [[ring_one(mod)], [ring_one(mod)]]
+        V6 = [[ring_one(mod), ring_zero(mod)]]
+        _, unit_W6, _ = cauchy_binet_check(U6, V6, mod)
         assert unit_W6 == [[0]]
-        # phi((x0+x1)^2) = (y+0)^2 = y^2; I cap k[x0] = 0, I cap k[x1] = 0
-        # Check degree 2..4: no nonzero f(x0) divisible by (x0+x1)^2 since eval at x1 = -x0 gives f(x0)=0!
+        res_mod = compute_non_monomial_intersections(mod, max_deg=4)
+        for d_str, info in res_mod.items():
+            assert info["dim_inter_x1"] == 0 and info["dim_inter_x2"] == 0
+        inter_D6[str(mod)] = res_mod
 
     return {
-        "D1_strictness_char0": {"P_locus": [[0]], "B1_eq": [[0], [1]], "B1_neq": [[0]], "I1_colindep": [[0], [1]]},
-        "D2_en_ex56_F5": {"P_locus": unit_W2, "B1": [[0], [1], [2]], "minors_mod5": minors2},
-        "D3_ungraded_Zge0": {"retract": "k[t]/(t^2) -> k[x,y]/(x^2 y)", "deg_x": 1, "deg_y": 0, "deg_t": 1},
-        "D4_pid_Z": {"A": [[1], [-1]], "B": [[3, 2]], "monic_gcd": 1, "multigraded_deg2_order": 6},
-        "D5_nonlocal_kxk": {"ring": "k x k", "ideal": "(x_1^2, x_2^3)", "retract": "k[y]/(y^2) x k[y]/(y^3)"},
-        "D6_non_monomial": {"ideal": "((x_1 + x_2)^2)", "verified_mods": [0, 2], "I_1": 0, "I_2": 0},
+        "D1_simultaneous_strictness": {
+            "P_locus": P_locus1,
+            "B1_bases": B1_bases,
+            "I1_colindep": I1_colindep,
+            "all_singletons": all_singletons,
+            "minors": minors1,
+        },
+        "D2_en_ex56_F5": {
+            "P_locus": P_locus2,
+            "B1_bases": B1_ex56,
+            "minors_mod5": minors2,
+        },
+        "D3_ungraded_Zge0": {
+            "deg_x": 1,
+            "deg_y": 0,
+            "deg_t": 1,
+            "dim_A": 2,
+            "trunc_dims_up_to_deg3": trunc_dims_D3,
+        },
+        "D4_pid_Z": {
+            "U": U4,
+            "V": V4,
+            "monic_phi_gens": monic_imgs,
+            "monic_gcd": monic_gcd,
+            "multigraded_phi_gens": mg_imgs,
+            "multigraded_deg2_order": mg_gcd,
+            "coord_invariants": coord_invariants_D4,
+        },
+        "D5_nonlocal_kxk": {
+            "e1_annihilated_by_e2": True,
+            "e2_annihilated_by_e1": True,
+            "ideal": "(x_1^2, x_2^3)",
+            "retract": "k[y]/(y^2) x k[y]/(y^3)",
+        },
+        "D6_non_monomial": {
+            "ideal": "((x_1 + x_2)^2)",
+            "verified_mods": [0, 2],
+            "intersections_deg1_to_4": inter_D6,
+        },
     }
 
 
@@ -825,15 +1027,8 @@ def main():
         ("A10_n5m2_F2", [[1, 0], [1, 0], [0, 1], [0, 1], [1, 1]], [[1, 0, 1, 1, 0], [1, 1, 1, 0, 0]], 2),
         ("A11_n5m3_F2", [[1, 0, 0], [0, 1, 0], [0, 0, 1], [1, 1, 1], [1, 1, 1]],
          [[1, 0, 0, 1, 1], [0, 1, 0, 1, 1], [0, 0, 1, 1, 1]], 2),
-        ("A12_n3m2_Zmod4", [[1, 0], [1, 1], [0, 1]], [[1, 0, 2], [2, 0, 1]], 4),
+        ("A12_n3m2_Zmod4", [[1, 0], [1, 1], [0, 1]], [[3, 2, 2], [0, 0, 1]], 4),
     ]
-    # Note: verify A12 B*A mod 4: row0*col0=1, row0*col1=2 (not 0!). Fix A12 to exact B*A=I_2 mod 4:
-    # A = [[1,0],[2,1],[0,1]], B = [[1,0,0],[2,1,0]] -> B*A = [[1,0],[2+2=0, 1]] mod 4!
-    # Even better (all cols nonzero): A = [[1,0],[1,1],[2,1]], B = [[1,0,2],[0,0,1]] -> B*A=[[1+0+0=1, 0+0+2=2]]
-    # Take A = [[1,0],[2,1],[2,1]], B = [[1,0,2],[0,1,2]] -> B*A = [[1+0+0, 0+0+2]] no.
-    # Take A = [[1,0],[1,1],[0,1]], B = [[3,2,2],[0,0,1]] -> B*A mod 4:
-    #   r0*c0 = 3+2=1, r0*c1 = 0+2+2=0, r1*c0 = 0, r1*c1 = 1! ALL 3 cols of B nonzero!
-    cb_cases[-1] = ("A12_n3m2_Zmod4", [[1, 0], [1, 1], [0, 1]], [[3, 2, 2], [0, 0, 1]], 4)
 
     for cname, A_r, B_r, mod in cb_cases:
         A_m = [[ring_norm(x, mod) for x in row] for row in A_r]

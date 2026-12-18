@@ -63,19 +63,32 @@ theorem iterFn_inv_cancel {α : Type u} {f g : α → α}
 theorem noetherian_auto_sandwich {S : Type u}
     (ψ ψ_inv : S → S)
     (h_fg : ∀ x, ψ (ψ_inv x) = x)
+    (IsIdeal : (S → Prop) → Prop)
     (I_W J' : S → Prop)
+    (hI_ideal : IsIdeal I_W)
+    (h_pull_ideal : ∀ (P Q : S → Prop), IsIdeal P → (∀ x, Q x ↔ P (ψ x)) → IsIdeal Q)
     (h_sand1 : ∀ x, I_W x → J' (ψ x))
     (h_sand2 : ∀ y, J' y → I_W y)
     (h_acc : ∀ (chain : Nat → S → Prop),
+      (∀ k, IsIdeal (chain k)) →
       (∀ k x, chain k x → chain (k + 1) x) →
       ∃ N : Nat, ∀ x, chain (N + 1) x → chain N x) :
     (∀ y, I_W y ↔ I_W (ψ_inv y)) ∧ (∀ y, J' y ↔ I_W y) := by
   have h_closed : ∀ x, I_W x → I_W (ψ x) := fun x hx => h_sand2 (ψ x) (h_sand1 x hx)
   let chain : Nat → S → Prop := fun k x => I_W (iterFn ψ k x)
+  have h_chain_ideal : ∀ k, IsIdeal (chain k) := by
+    intro k
+    induction k with
+    | zero => exact hI_ideal
+    | succ k ih =>
+      refine h_pull_ideal (chain k) (chain (k + 1)) ih ?_
+      intro x
+      change I_W (iterFn ψ (k + 1) x) ↔ I_W (iterFn ψ k (ψ x))
+      rw [iterFn_succ_right ψ k x]
   have h_asc : ∀ k x, chain k x → chain (k + 1) x := by
     intro k x hx
     exact h_closed (iterFn ψ k x) hx
-  rcases h_acc chain h_asc with ⟨N, hN⟩
+  rcases h_acc chain h_chain_ideal h_asc with ⟨N, hN⟩
   have h_inv_mem : ∀ y, I_W y → I_W (ψ_inv y) := by
     intro y hy
     let x := iterFn ψ_inv (N + 1) y
@@ -796,8 +809,13 @@ theorem epstein_nguyen_conjecture_6_1_local
     -- Ideal inclusions: `α(I_W) ⊆ J` and `β(J) ⊆ I_W`:
     (h_incl1 : ∀ W ∈ incSubs m n, ∀ x, IW W x → J (α W x))
     (h_incl2 : ∀ W ∈ incSubs m n, ∀ y, J y → IW W (β W y))
-    -- Noetherianity (ACC) on `SW W`:
+    -- Ideal predicate class `IsIdeal W` closed under pullbacks by `ψ_W = β_W ∘ α_W`, with ACC on ideals:
+    (IsIdeal : (W : Fin m → Fin n) → (SW W → Prop) → Prop)
+    (hIW_ideal : ∀ W ∈ incSubs m n, IsIdeal W (IW W))
+    (h_pull_ideal : ∀ W ∈ incSubs m n, ∀ (P Q : SW W → Prop),
+      IsIdeal W P → (∀ x, Q x ↔ P (β W (α W x))) → IsIdeal W Q)
     (h_noeth : ∀ W ∈ incSubs m n, ∀ (chain : Nat → SW W → Prop),
+      (∀ k, IsIdeal W (chain k)) →
       (∀ k x, chain k x → chain (k + 1) x) →
       ∃ N : Nat, ∀ x, chain (N + 1) x → chain N x) :
     -- Conclusion 1: `P(P)` is nonempty!
@@ -834,8 +852,8 @@ theorem epstein_nguyen_conjecture_6_1_local
       intro x hx
       have := h_incl2 W hW (β_inv x) hx
       rwa [hβR] at this
-    have ⟨h_psi_eq, h_J'_eq⟩ := noetherian_auto_sandwich ψ ψ_inv hψ_fg (IW W) J'
-      hsand1 hsand2 (h_noeth W hW)
+    have ⟨h_psi_eq, h_J'_eq⟩ := noetherian_auto_sandwich ψ ψ_inv hψ_fg (IsIdeal W) (IW W) J'
+      (hIW_ideal W hW) (h_pull_ideal W hW) hsand1 hsand2 (h_noeth W hW)
     have h_base : ∀ y : R, J y ↔ ∃ x : SW W, IW W x ∧ α W x = y := by
       intro y
       constructor

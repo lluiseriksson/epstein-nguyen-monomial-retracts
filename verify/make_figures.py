@@ -1,6 +1,7 @@
 """
-Generate publication-quality vector figures for paper/main.tex using exact rational data
-read directly from certificates/retract_certificates.json.
+Generate deterministic publication-quality vector figures for paper/main.tex using exact
+rational data read directly from certificates/retract_certificates.json.
+PDF creation timestamps are stripped via metadata={"CreationDate": None} for byte-level reproducibility.
 """
 
 from fractions import Fraction
@@ -15,6 +16,7 @@ REPO_ROOT = Path(__file__).resolve().parent.parent
 CERT_PATH = REPO_ROOT / "certificates" / "retract_certificates.json"
 PAPER_DIR = REPO_ROOT / "paper"
 PAPER_DIR.mkdir(parents=True, exist_ok=True)
+PDF_META = {"CreationDate": None, "Creator": "matplotlib", "Producer": "matplotlib"}
 
 
 def make_fig_sandwich():
@@ -42,10 +44,10 @@ def make_fig_sandwich():
 
     # Bottom box: ideal sandwich collapse
     box(1.15, 0.25, 7.65, 1.25,
-        r"Ideal Sandwich Collapse for Every $W \in \mathcal{P}(P)$",
+        r"Ideal Sandwich Collapse for Every $W \in \mathcal{P}_K(P)$",
         r"$\psi_W(I_W) = \beta_W(\alpha_W(I_W)) \;\subseteq\; \beta_W(J) = \pi_W(\tilde{\theta}(J)) \;\subseteq\; \pi_W(I) = I_W$"
         + "\n"
-        + r"Degree-wise $\dim_k(S_W)_d < \infty$ (or Noetherian ACC) $\;\Longrightarrow\;$ $\psi_W(I_W) = \beta_W(J) = I_W$ and $\phi(I_W S) = J$",
+        + r"Degree-wise $\dim_k(S_W)_d < \infty$ (or Cayley-Hamilton over local $K$) $\;\Longrightarrow\;$ $\psi_W(I_W) = \beta_W(J) = I_W$",
         "#fdf6ec", "#8c5319")
 
     # Arrows top row
@@ -76,7 +78,7 @@ def make_fig_sandwich():
 
     plt.tight_layout(pad=0.3)
     out = PAPER_DIR / "fig_sandwich.pdf"
-    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out, bbox_inches="tight", metadata=PDF_META)
     plt.close(fig)
     print(f"Wrote {out}")
 
@@ -86,35 +88,43 @@ def make_fig_hierarchy():
     a5 = [x for x in cert["suite_A"] if x["name"] == "A5_n4m2_Q_dense"][0]
     b2 = [x for x in cert["suite_B"] if x["name"] == "B2_mixed_deg_char0"][0]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 3.8), gridspec_kw={"width_ratios": [1.05, 1.15]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.4, 3.9), gridspec_kw={"width_ratios": [1.08, 1.12]})
 
-    # Left panel: Strict hierarchy P(P) < B_m(theta) < I_m(phi)
-    ax1.set_xlim(0, 10)
-    ax1.set_ylim(0, 7.2)
+    # Left panel: Single simultaneous 4-variable strict hierarchy witness
+    # I = (x_1^2, x_2^2, x_3^3, x_4^2), theta(y)=x_1, phi=(y,y,y,0)
+    ax1.set_xlim(0, 10.6)
+    ax1.set_ylim(0, 7.6)
     ax1.axis("off")
-    ax1.set_title(r"(a) Strict Subset Hierarchy in $\binom{[n]}{m}$", fontsize=10.5, fontweight="bold", pad=6)
+    ax1.set_title(r"(a) Simultaneous Strict Hierarchy ($I=(x_1^2,x_2^2,x_3^3,x_4^2)$)", fontsize=9.8, fontweight="bold", pad=6)
 
-    e3 = Ellipse((5.0, 3.5), 9.2, 6.0, facecolor="#f4f6f9", edgecolor="#5b6d82", lw=1.4)
-    e2 = Ellipse((4.4, 3.3), 6.8, 4.4, facecolor="#e7f3ec", edgecolor="#2a6f4e", lw=1.4)
-    e1 = Ellipse((3.7, 3.1), 4.0, 2.7, facecolor="#dfeaf7", edgecolor="#1e4d7b", lw=1.6)
+    e4 = Ellipse((5.3, 3.7), 10.2, 6.6, facecolor="#fafbfc", edgecolor="#8b96a3", lw=1.2, ls="--")
+    e3 = Ellipse((4.65, 3.5), 8.2, 5.4, facecolor="#f2f5f9", edgecolor="#5b6d82", lw=1.4)
+    e2 = Ellipse((3.95, 3.3), 6.0, 4.0, facecolor="#e7f3ec", edgecolor="#2a6f4e", lw=1.4)
+    e1 = Ellipse((3.15, 3.1), 3.4, 2.5, facecolor="#dfeaf7", edgecolor="#1e4d7b", lw=1.6)
+    ax1.add_patch(e4)
     ax1.add_patch(e3)
     ax1.add_patch(e2)
     ax1.add_patch(e1)
 
-    ax1.text(3.7, 3.55, r"$\mathcal{P}(P) \neq \emptyset$", ha="center", va="center",
-             fontsize=10.5, fontweight="bold", color="#103457")
-    ax1.text(3.7, 2.65, r"$\det(P_{W,W}) \in K^\times$" + "\n" + r"(always a base)",
-             ha="center", va="center", fontsize=8.3, color="#1e4d7b")
+    ax1.text(3.15, 3.50, r"$\mathcal{P}(P)$", ha="center", va="center",
+             fontsize=10.2, fontweight="bold", color="#103457")
+    ax1.text(3.15, 2.65, r"$\{1\}$" + "\n" + r"$P_{11}=1$", ha="center", va="center",
+             fontsize=8.2, color="#1e4d7b")
 
-    ax1.text(6.3, 4.15, r"$\mathcal{B}_m(\theta)$", ha="center", va="center",
-             fontsize=10.2, fontweight="bold", color="#184d33")
-    ax1.text(6.35, 2.55, "Base outside\n" + r"$\mathcal{P}(P)$:" + "\n" + r"Ex. 5.6 ($\{z\}$)" + "\n" + r"$(x_1^2,x_2^2)$ ($\{2\}$)",
-             ha="center", va="center", fontsize=7.6, color="#1f5a3d")
+    ax1.text(5.75, 4.15, r"$\mathcal{B}_1(\theta,\bar{\phi})$", ha="center", va="center",
+             fontsize=9.4, fontweight="bold", color="#184d33")
+    ax1.text(5.85, 2.95, r"$\{2\}$" + "\n" + r"$P_{22}=0,$" + "\n" + r"$\phi(I_{\{2\}}S)=(y^2)$",
+             ha="center", va="center", fontsize=7.4, color="#1f5a3d")
 
-    ax1.text(8.15, 5.25, r"$\mathcal{I}_m(\phi)$", ha="center", va="center",
-             fontsize=10.2, fontweight="bold", color="#3d4d5e")
-    ax1.text(8.25, 3.1, "Col-indep.\nnon-base:\n" + r"$(x_1^2,x_2^3)$" + "\n" + r"$W=\{2\}$",
-             ha="center", va="center", fontsize=7.6, color="#445566")
+    ax1.text(7.55, 4.80, r"$\mathcal{I}_1(\phi)$", ha="center", va="center",
+             fontsize=9.4, fontweight="bold", color="#3d4d5e")
+    ax1.text(7.65, 3.15, r"$\{3\}$" + "\n" + r"$\phi(x_3)=y,$" + "\n" + r"$(y^3)\subsetneq(y^2)$",
+             ha="center", va="center", fontsize=7.4, color="#445566")
+
+    ax1.text(9.35, 5.55, r"$\binom{[4]}{1}$", ha="center", va="center",
+             fontsize=9.6, fontweight="bold", color="#606d7a")
+    ax1.text(9.55, 3.45, r"$\{4\}$" + "\n" + r"$\phi(x_4)=0$",
+             ha="center", va="center", fontsize=7.4, color="#606d7a")
 
     # Right panel: Exact Cauchy-Binet principal-minor decomposition summing to 1
     subsets = ["[0, 1]", "[0, 2]", "[0, 3]", "[1, 2]", "[1, 3]", "[2, 3]"]
@@ -143,7 +153,7 @@ def make_fig_hierarchy():
     ax2.set_xticklabels(labels, fontsize=9)
     ax2.set_ylabel(r"Exact principal minor $\det(P_{W,W})$", fontsize=9)
     ax2.set_ylim(0, 0.56)
-    ax2.set_title(r"(b) Exact Cauchy-Binet Partitions of Unity ($n=4, m=2$)", fontsize=10.5, fontweight="bold", pad=6)
+    ax2.set_title(r"(b) Exact Cauchy-Binet Partitions of Unity ($n=4, m=2$)", fontsize=9.8, fontweight="bold", pad=6)
     ax2.grid(axis="y", linestyle=":", alpha=0.55)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
@@ -151,7 +161,7 @@ def make_fig_hierarchy():
 
     plt.tight_layout(pad=0.6)
     out = PAPER_DIR / "fig_hierarchy.pdf"
-    fig.savefig(out, bbox_inches="tight")
+    fig.savefig(out, bbox_inches="tight", metadata=PDF_META)
     plt.close(fig)
     print(f"Wrote {out}")
 

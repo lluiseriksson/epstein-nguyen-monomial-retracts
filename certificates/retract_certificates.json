@@ -400,6 +400,7 @@
         "[0, 2]": "0",
         "[1, 2]": "1/2"
       },
+      "ring_tex": "$\\QQ[x_1,x_2,x_3]$",
       "verified_degrees_up_to": 4,
       "weights": [
         1,
@@ -462,6 +463,7 @@
         "[1, 3]": "1/3",
         "[2, 3]": "0"
       },
+      "ring_tex": "$\\QQ[x_1,\\dots,x_4]$",
       "verified_degrees_up_to": 4,
       "weights": [
         1,
@@ -534,6 +536,7 @@
         "[1, 3]": "1",
         "[2, 3]": "0"
       },
+      "ring_tex": "$\\FF_2[x_1,\\dots,x_4]$",
       "verified_degrees_up_to": 4,
       "weights": [
         1,
@@ -615,6 +618,7 @@
         "[1, 3]": "2",
         "[2, 3]": "1"
       },
+      "ring_tex": "$\\FF_3[x_1,\\dots,x_4]$",
       "verified_degrees_up_to": 4,
       "weights": [
         1,
@@ -659,6 +663,7 @@
         "[1]": "3",
         "[2]": "0"
       },
+      "ring_tex": "$\\FF_5[x_1,x_2,x_3]$",
       "verified_degrees_up_to": 6,
       "weights": [
         1,
@@ -752,6 +757,7 @@
         "[1, 3, 4]": "0",
         "[2, 3, 4]": "0"
       },
+      "ring_tex": "$\\FF_2[x_1,\\dots,x_5]$",
       "verified_degrees_up_to": 3,
       "weights": [
         1,
@@ -787,6 +793,7 @@
         "[0, 2]": "1",
         "[1, 2]": "0"
       },
+      "ring_tex": "$\\QQ[x_1,x_2,x_3]$",
       "verified_degrees_up_to": 5,
       "weights": [
         1,
@@ -818,6 +825,7 @@
         "[0, 2]": "3",
         "[1, 2]": "2"
       },
+      "ring_tex": "$(\\ZZ/4\\ZZ)[x_1,x_2,x_3]$",
       "verified_degrees_up_to": 3,
       "weights": [
         1,
@@ -846,6 +854,8 @@
       "n": 3,
       "name": "C1_noncomm_char0",
       "non_symmetric_witness": "x_0 x_1 in I, x_1 x_0 not in I",
+      "num_I_gens": 6,
+      "num_principal_bases": 2,
       "principal_minor_locus": [
         [
           0,
@@ -860,7 +870,14 @@
         "[0, 1]": "1/2",
         "[0, 2]": "0",
         "[1, 2]": "1/2"
-      }
+      },
+      "ring_tex": "$\\QQ\\langle x_1,x_2,x_3\\rangle$",
+      "verified_degrees_up_to": 4,
+      "weights": [
+        1,
+        1,
+        1
+      ]
     },
     {
       "degree_dimensions": {
@@ -877,6 +894,8 @@
       "mod": 0,
       "n": 4,
       "name": "C2_exterior_char0",
+      "num_I_gens": 3,
+      "num_principal_bases": 2,
       "principal_minor_locus": [
         [
           0,
@@ -894,23 +913,26 @@
         "[0, 1, 3]": "0",
         "[0, 2, 3]": "1/2",
         "[1, 2, 3]": "1/2"
-      }
+      },
+      "ring_tex": "$\\Lambda_\\QQ(x_1,\\dots,x_4)$",
+      "verified_degrees_up_to": 3,
+      "weights": [
+        1,
+        1,
+        1,
+        1
+      ]
     }
   ],
   "suite_C_noncomm_exterior_count": 2,
   "suite_D": {
-    "D1_strictness_char0": {
-      "B1_eq": [
+    "D1_simultaneous_strictness": {
+      "B1_bases": [
         [
           0
         ],
         [
           1
-        ]
-      ],
-      "B1_neq": [
-        [
-          0
         ]
       ],
       "I1_colindep": [
@@ -919,16 +941,39 @@
         ],
         [
           1
+        ],
+        [
+          2
         ]
       ],
       "P_locus": [
         [
           0
         ]
-      ]
+      ],
+      "all_singletons": [
+        [
+          0
+        ],
+        [
+          1
+        ],
+        [
+          2
+        ],
+        [
+          3
+        ]
+      ],
+      "minors": {
+        "[0]": "1",
+        "[1]": "0",
+        "[2]": "0",
+        "[3]": "0"
+      }
     },
     "D2_en_ex56_F5": {
-      "B1": [
+      "B1_bases": [
         [
           0
         ],
@@ -957,10 +1002,16 @@
       "deg_t": 1,
       "deg_x": 1,
       "deg_y": 0,
-      "retract": "k[t]/(t^2) -> k[x,y]/(x^2 y)"
+      "dim_A": 2,
+      "trunc_dims_up_to_deg3": {
+        "[0, 1]": 9,
+        "[0]": 4,
+        "[1]": 4,
+        "[]": 1
+      }
     },
     "D4_pid_Z": {
-      "A": [
+      "U": [
         [
           1
         ],
@@ -968,24 +1019,97 @@
           -1
         ]
       ],
-      "B": [
+      "V": [
         [
           3,
           2
         ]
       ],
+      "coord_invariants": {
+        "[0, 1]": {
+          "deg1_rank": 2,
+          "deg2_card": 6
+        },
+        "[0]": {
+          "deg1_rank": 1,
+          "deg2_card": 2
+        },
+        "[1]": {
+          "deg1_rank": 1,
+          "deg2_card": 3
+        },
+        "[]": {
+          "deg1_rank": 0,
+          "deg2_card": 1
+        }
+      },
       "monic_gcd": 1,
-      "multigraded_deg2_order": 6
+      "monic_phi_gens": [
+        9,
+        6,
+        4
+      ],
+      "multigraded_deg2_order": 6,
+      "multigraded_phi_gens": [
+        18,
+        12,
+        6
+      ]
     },
     "D5_nonlocal_kxk": {
+      "e1_annihilated_by_e2": true,
+      "e2_annihilated_by_e1": true,
       "ideal": "(x_1^2, x_2^3)",
-      "retract": "k[y]/(y^2) x k[y]/(y^3)",
-      "ring": "k x k"
+      "retract": "k[y]/(y^2) x k[y]/(y^3)"
     },
     "D6_non_monomial": {
-      "I_1": 0,
-      "I_2": 0,
       "ideal": "((x_1 + x_2)^2)",
+      "intersections_deg1_to_4": {
+        "0": {
+          "1": {
+            "dim_I_d": 0,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "2": {
+            "dim_I_d": 1,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "3": {
+            "dim_I_d": 2,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "4": {
+            "dim_I_d": 3,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          }
+        },
+        "2": {
+          "1": {
+            "dim_I_d": 0,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "2": {
+            "dim_I_d": 1,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "3": {
+            "dim_I_d": 2,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          },
+          "4": {
+            "dim_I_d": 3,
+            "dim_inter_x1": 0,
+            "dim_inter_x2": 0
+          }
+        }
+      },
       "verified_mods": [
         0,
         2

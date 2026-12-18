@@ -24,16 +24,25 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip mpmath matplotlib pytest
 
-      - name: Layer 1 - Exact zero-float verification
+      - name: Exact zero-float verification (Suites A-D)
         run: python verify/verify_zero_float.py
 
-      - name: Layer 2 - 60-digit mpmath verification
+      - name: 60-digit mpmath verification
         run: python verify/hp_check.py
 
-      - name: Layer 3 - Adversarial pytest suite
+      - name: Adversarial pytest suite
         run: pytest -W error -v tests/
 
-      - name: Layer 5 - LaTeX table and Lean audit parity
+      - name: Deterministic figure regeneration check
+        run: |
+          python verify/make_figures.py
+          h1=$(sha256sum paper/fig_sandwich.pdf paper/fig_hierarchy.pdf)
+          sleep 2
+          python verify/make_figures.py
+          h2=$(sha256sum paper/fig_sandwich.pdf paper/fig_hierarchy.pdf)
+          test "$h1" = "$h2"
+
+      - name: LaTeX table parity (Tables 1-3 vs certificates)
         run: python verify/check_tex_parity.py
 
   verify-lean4:
@@ -51,5 +60,5 @@ jobs:
         working-directory: lean
         run: lake build
 
-      - name: Audit axioms for all 18 declarations
+      - name: Live per-row Lean axiom audit vs Table 3
         run: python3 verify/check_lean_axioms.py

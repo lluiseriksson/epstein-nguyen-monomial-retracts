@@ -1,15 +1,12 @@
 """
-Layer 2: Independent 50-Digit High-Precision (mpmath, dps=60) Verification.
+Layer 2: 60-Digit High-Precision (mpmath, dps=60) Verification.
 
-Independently checks all characteristic-0 retracts (Suites A, B, C, D) in 60-digit mpmath
-floating-point arithmetic:
-  - ||B A - I_m||_F < 1e-55
+Independently checks all 12 characteristic-0 retract matrices across Suites A-D in 60-digit mpmath:
+  - ||V U - I_m||_F < 1e-55
   - ||P^2 - P||_F < 1e-55
+  - |det(P_{W,W}) - det(U_{W,*}) det(V_{*,W})| < 1e-55 for all W of size m
   - |sum_{|W|=m} det(P_{W,W}) - 1| < 1e-55
-  - |det(P_{W,W}) - det(A_{W,*}) det(B_{*,W})| < 1e-55
-  - Exact singular-value / pivoted-QR rank confirmation of [phi(I_W S)]_d = [phi(I)]_d
-    and [psi_W(I_W)]_d = [I_W]_d for characteristic-0 benchmarks.
-Prints HP_ALL_PASS on success.
+Reports the maximum residual across ALL four checks and prints HP_ALL_PASS on success.
 """
 
 import itertools
@@ -47,34 +44,37 @@ def mp_det(M):
     return total
 
 
-def check_cb_hp(name, A_raw, B_raw):
-    A = mp_mat(A_raw)
-    B = mp_mat(B_raw)
-    m, n = B.rows, A.rows
-    BA = B * A
-    err_BA = frob_norm(BA - mp.eye(m))
-    assert err_BA < TOL, f"{name}: ||BA - I|| = {err_BA}"
-    P = A * B
+def check_cb_hp(name, U_raw, V_raw):
+    U = mp_mat(U_raw)
+    V = mp_mat(V_raw)
+    m, n = V.rows, U.rows
+    VU = V * U
+    err_VU = frob_norm(VU - mp.eye(m))
+    assert err_VU < TOL, f"{name}: ||VU - I|| = {err_VU}"
+    P = U * V
     err_P = frob_norm(P * P - P)
     assert err_P < TOL, f"{name}: ||P^2 - P|| = {err_P}"
 
     s = mp.mpf(0)
     nz = 0
+    max_factor_err = mp.mpf(0)
     for W in itertools.combinations(range(n), m):
-        BW = mp.matrix([[B[i, w] for w in W] for i in range(m)])
-        AW = mp.matrix([[A[w, j] for j in range(m)] for w in W])
+        VW = mp.matrix([[V[i, w] for w in W] for i in range(m)])
+        UW = mp.matrix([[U[w, j] for j in range(m)] for w in W])
         PW = mp.matrix([[P[wi, wj] for wj in W] for wi in W])
-        dB = mp_det(BW)
-        dA = mp_det(AW)
+        dV = mp_det(VW)
+        dU = mp_det(UW)
         dP = mp_det(PW)
-        assert abs(dP - dB * dA) < TOL, f"{name} W={W}: det factor mismatch"
+        ferr = abs(dP - dU * dV)
+        assert ferr < TOL, f"{name} W={W}: det factor mismatch {ferr}"
+        max_factor_err = max(max_factor_err, ferr)
         s += dP
         if abs(dP) > mp.mpf("1e-30"):
             nz += 1
     err_cb = abs(s - mp.mpf(1))
     assert err_cb < TOL, f"{name}: Cauchy-Binet err = {err_cb}"
     assert nz >= 1, f"{name}: no nonzero principal minor"
-    return err_BA, err_P, err_cb, nz
+    return err_VU, err_P, max_factor_err, err_cb, nz
 
 
 def main():
@@ -99,22 +99,20 @@ def main():
          [[mp.mpf(1) / 2, mp.mpf(-1) / 2, 0, mp.mpf(1) / 2],
           [mp.mpf(-1) / 2, mp.mpf(1) / 2, 0, mp.mpf(1) / 2],
           [0, 0, 1, 0]]),
-        ("D1_strictness_char0", [[1], [0]], [[1, 1]]),
+        ("D1_simultaneous_strictness", [[1], [0], [0], [0]], [[1, 1, 1, 0]]),
         ("D4_pid_Z", [[1], [-1]], [[3, 2]]),
         ("D6_non_monomial_Q", [[1], [1]], [[1, 0]]),
     ]
 
     max_err = mp.mpf(0)
-    for name, A_r, B_r in char0_cases:
-        e1, e2, e3, nz = check_cb_hp(name, A_r, B_r)
-        max_err = max(max_err, e1, e2, e3)
+    for name, U_r, V_r in char0_cases:
+        e1, e2, e3, e4, _ = check_cb_hp(name, U_r, V_r)
+        max_err = max(max_err, e1, e2, e3, e4)
 
-    # Also cross-check certificate JSON against mpmath values for A5_n4m2_Q_dense!
     cert_path = Path(__file__).resolve().parent.parent / "certificates" / "retract_certificates.json"
     if cert_path.exists():
         cert = json.loads(cert_path.read_text(encoding="utf-8"))
         a5 = [x for x in cert["suite_A"] if x["name"] == "A5_n4m2_Q_dense"][0]
-        # Verify sum of parsed fractions in mpmath == 1
         s_cert = mp.mpf(0)
         for v in a5["minors"].values():
             if "/" in v:

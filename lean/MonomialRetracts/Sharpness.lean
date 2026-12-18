@@ -1,36 +1,27 @@
 import MonomialRetracts.RetractSandwich
 
 /-!
-# Sharpness & Boundary Theorems for Epstein-Nguyen Conjecture 6.1 (Pure Init)
+# Algebraic Obstruction & Sharpness Witnesses for Epstein-Nguyen Conjecture 6.1 (Pure Init)
 
-Proves rigorously (zero `sorry`, zero `Classical.choice`) that EVERY hypothesis in our
-main theorems is sharp:
-1. **Strictness `P(P) ⊊ B_m(θ)` (Characteristic 0 & Characteristic 5)**:
-   - Over ANY field `K`: for `I = (x₁², x₂²)`, `P = [[1, 1], [0, 0]]`, `W = {2}` has
-     `P₂₂ = 0` yet IS a base!
-   - Epstein-Nguyen Example 5.6 over `𝔽₅`: `I = (x⁵, y⁵, z⁵)`, `P = [[3,3,3],[3,3,3],[0,0,0]]`,
-     `det P_{0,0} + det P_{1,1} + det P_{2,2} = 3 + 3 + 0 = 1 (mod 5)`, `{2} ∉ P(P)` yet `{2}` IS a base!
-2. **Strictness `B_m(θ) ⊊ I_m(φ)`**:
-   Over ANY field `K`: for `I = (x₁², x₂³)`, `P = [[1, 1], [0, 0]]`, `W = {2}` has linearly
-   independent image `φ(x₂) = x₁ ≠ 0`, yet `φ(I_{2} S) = (x₁³) ⊊ (x₁²) = φ(I)` so `{2}` is NOT a base!
-3. **Necessity of Positive Grading (Ungraded / `ℤ_{≥0}`-Graded Counterexample)**:
-   Over ANY field `K`: `A = K[t]/(t²)` is a `ℤ_{≥0}`-graded (`deg x = 1, deg y = 0, deg t = 1`)
-   retract of `S/I = K[x, y]/(x² y)` via `θ(t) = x y`, `φ(x) = t, φ(y) = 1`, yet `A` is NOT
-   isomorphic to `S_W / I_W` for ANY subset `W ⊆ {x, y}`!
-4. **Necessity of Local Base Ring — Non-Local PID `ℤ` (Monic & Multigraded)**:
-   - Over `ℤ` with monic `I = (x₁, x₂)²`: `θ(y) = x₁ - x₂`, `φ(x₁) = 3y, φ(x₂) = 2y` satisfies
-     `B · A = [1]` and `φ(I) = (y²)` (since `1 = 9 - 2·4`), yet `φ(I_{1} S) = (9 y²) ≠ (y²)` and
-     `φ(I_{2} S) = (4 y²) ≠ (y²)` — NO base exists!
-   - Over `ℤ` with `ℤ²`-graded `I = (2 x₁², 3 x₂², x₁ x₂)`: the same retraction gives
-     `R/J = ℤ[y]/(6 y²)` whose degree-2 component has cardinality `6`, whereas `S_{∅}/I_{∅}`,
-     `S_{1}/I_{1}`, `S_{2}/I_{2}`, `S_{1,2}/I_{1,2}` have degree-2 cardinalities `0`, `2`, `3`, `∞`!
-5. **Necessity of Local Base Ring — Non-Local Artinian `K × K` (Monic Irreducible)**:
-   Over `K × K` (any field `K`) with monic irreducible `I = (x₁², x₂³)` and `P = diag((1,0), (0,1))`,
-   `R/J ≅ K[y]/(y²) × K[y]/(y³)` is NOT isomorphic to `S_W / I_W` for ANY `W ⊆ {1, 2}`!
-6. **Necessity of Monomial / Coordinate-Compatible Ideal**:
-   Over ANY field `K` (arbitrary characteristic!): `S = K[x₁, x₂]`, `I = ((x₁ + x₂)²)`,
-   `θ(y) = x₁ + x₂`, `φ(x₁) = y, φ(x₂) = 0` has `φ(I) = (y²)` yet `I_{1} = (0)` and `I_{2} = (0)`,
-   so NO base `W ⊆ {1, 2}` exists!
+Formally certifies (zero `sorry`, zero `Classical.choice`, axioms subset of `{propext, Quot.sound}`)
+the core algebraic obstructions supporting Theorem 5.1 of the manuscript:
+1. `sharpness_strictness_hierarchy`: Simultaneous 4-variable strict hierarchy witness over any
+   `KField K` (`I = (x₁², x₂², x₃³, x₄²)`, `U = (1,0,0,0)^T`, `V = (1,1,1,0)`), proving
+   `P(P) = {0} ⊊ B₁ = {0,1} ⊊ I₁ = {0,1,2} ⊊ Fin 4`.
+2. `epstein_nguyen_example_5_6_F5`: Matrix, principal-minor partition `3 + 3 + 0 = 1`,
+   Frobenius identity `(a + b)^5 = a^5 + b^5`, and `3^5 = 3` in `𝔽₅`.
+3. `ungraded_counterexample_exact`: Dual-number multiplication identities, non-reducedness
+   (`t ≠ 0`, `t² = 0`), and `ℤ_{≥0}`-grading arithmetic for `K[t]/(t²) ↪ K[x, y]/(x² y)`.
+4. `pid_Z_counterexamples`: Over `ℤ`, splitting `V · U = I₁`, Bézout identity `1·9 + (-2)·4 = 1`,
+   non-divisibilities `9 ∤ 1`, `4 ∤ 1` (monic `(x₁,x₂)²`), compatibility divisibilities and
+   `18 ∤ 6`, `12 ∤ 6` (`ℤ²`-graded `(2x₁², 3x₂², x₁x₂)`, where coordinate degree-2 cardinalities
+   are `1, 2, 3, 6` and the full quotient has degree-1 rank `2 ≠ 1`).
+5. `nonlocal_product_ring_counterexample`: Over `K × K` (monic pure-power ideal `(x₁², x₂³)`),
+   splitting `V · U = I₁`, idempotent sum `e₁ + e₂ = 1`, non-invertibility of `e₁, e₂`, and
+   complementary nonzero annihilations `e₂ · e₁ = 0`, `e₁ · e₂ = 0`.
+6. `non_monomial_homogeneous_no_base`: Over any `KField K` (arbitrary characteristic, including
+   finite fields), splitting `V · U = I₁` and formal bivariate-to-univariate polynomial substitution
+   `x₂ ↦ -x₁` proving that every formal polynomial in `((x₁ + x₂)²) ∩ K[x₁]` has all coefficients `0`.
 -/
 
 namespace MonomialRetracts
@@ -56,6 +47,7 @@ instance instCRingInt : CRing Int where
 def f5Add (a b : Fin 5) : Fin 5 := ⟨(a.val + b.val) % 5, Nat.mod_lt _ (by omega)⟩
 def f5Mul (a b : Fin 5) : Fin 5 := ⟨(a.val * b.val) % 5, Nat.mod_lt _ (by omega)⟩
 def f5Neg (a : Fin 5) : Fin 5 := ⟨(5 - a.val) % 5, Nat.mod_lt _ (by omega)⟩
+def f5Pow5 (a : Fin 5) : Fin 5 := f5Mul a (f5Mul a (f5Mul a (f5Mul a a)))
 
 instance instCRingF5 : CRing (Fin 5) where
   zero := ⟨0, by omega⟩
@@ -88,94 +80,111 @@ instance instCRingProd {K : Type u} [CRing K] : CRing (K × K) where
   mul_comm a b := Prod.ext (cmul_comm a.1 b.1) (cmul_comm a.2 b.2)
   left_distrib a b c := Prod.ext (cmul_add a.1 b.1 c.1) (cmul_add a.2 b.2 c.2)
 
-/-! ### Sharpness 1: Strictness `P(P) ⊊ B_m(θ) ⊊ I_m(φ)` (Arbitrary Field & `𝔽₅` Ex. 5.6) -/
+/-! ### Witness 1: Simultaneous 4-Variable Strict Hierarchy `P(P) ⊊ B₁ ⊊ I₁ ⊊ Fin 4` -/
 
-/-- Over ANY field `K`, for `A = [1; 0]`, `B = [1, 1]`, `P = A·B = [[1,1],[0,0]]`:
-    - `B · A = I₁`, `P · P = P`,
-    - `P_{0,0} = 1 ≠ 0` (`{0} ∈ P(P)`), while `P_{1,1} = 0` (`{1} ∉ P(P)`),
-    - `B_{0,1} = 1 ≠ 0` (so `{φ(x₁) = y}` is linearly independent!),
-    - For `I = (x₀², x₁²)` both `{0}` and `{1}` generate `(y²)` (showing `P(P) ⊊ B₁(θ)`),
-    - For `I = (x₀², x₁³)` `{1}` generates `(y³) ⊊ (y²)` (showing `B₁(θ) ⊊ I₁(φ)`). -/
+/-- Over ANY field `K`, for `I = (x₁², x₂², x₃³, x₄²)`, `U = (1,0,0,0)^T`, `V = (1,1,1,0)`,
+    `P = U · V`:
+    - `V · U = I₁`, `P · P = P`,
+    - `P(P) = {0}`, `B₁ = {0, 1}`, `I₁ = {0, 1, 2}` inside `Fin 4`,
+    - all three inclusions `P(P) ⊊ B₁ ⊊ I₁ ⊊ Fin 4` are simultaneously strict! -/
 theorem sharpness_strictness_hierarchy {K : Type u} [KField K] :
-    let A : Fin 2 → Fin 1 → K := fun i _ => if i.val = 0 then c1 else c0
-    let B : Fin 1 → Fin 2 → K := fun _ _ => c1
-    let P := matMul A B
-    matMul B A = idMat 1 ∧
+    let U : Fin 4 → Fin 1 → K := fun i _ => if i.val = 0 then c1 else c0
+    let V : Fin 1 → Fin 4 → K := fun _ j => if j.val < 3 then c1 else c0
+    let P := matMul U V
+    let genDeg : Fin 4 → Nat := fun j => if j.val = 2 then 3 else 2
+    let inP : Fin 4 → Prop := fun j => P j j ≠ c0
+    let inB : Fin 4 → Prop := fun j => V ⟨0, by omega⟩ j ≠ c0 ∧ genDeg j = 2
+    let inI : Fin 4 → Prop := fun j => V ⟨0, by omega⟩ j ≠ c0
+    matMul V U = idMat 1 ∧
     matMul P P = P ∧
-    P ⟨0, by omega⟩ ⟨0, by omega⟩ = c1 ∧
-    P ⟨1, by omega⟩ ⟨1, by omega⟩ = c0 ∧
-    B ⟨0, by omega⟩ ⟨1, by omega⟩ = c1 ∧
-    -- Degree exponents for `I = (x₀², x₁²)` vs `I = (x₀², x₁³)`:
-    Nat.min 2 2 = 2 ∧
-    Nat.min 2 3 = 2 ∧
-    (3 : Nat) ≠ 2 := by
-  have hBA : matMul (fun (_ : Fin 1) (_ : Fin 2) => (c1 : K)) (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then c1 else c0) = idMat 1 := by
+    inP ⟨0, by omega⟩ ∧
+    (∀ j, inP j → inB j) ∧ (∃ j, inB j ∧ ¬ inP j) ∧
+    (∀ j, inB j → inI j) ∧ (∃ j, inI j ∧ ¬ inB j) ∧
+    (∃ j : Fin 4, ¬ inI j) := by
+  let U : Fin 4 → Fin 1 → K := fun i _ => if i.val = 0 then c1 else c0
+  let V : Fin 1 → Fin 4 → K := fun _ j => if j.val < 3 then c1 else c0
+  have hVU : matMul V U = idMat 1 := by
     funext i j
     have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
     have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
     subst hi; subst hj
-    simp [matMul, sumFin, finList, sumList, idMat, c1_mul, cadd_0]
-  refine ⟨hBA, ?_, ?_, ?_, rfl, rfl, rfl, by omega⟩
-  · calc matMul (matMul (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then (c1 : K) else c0) (fun _ _ => c1))
-                (matMul (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then (c1 : K) else c0) (fun _ _ => c1))
-        = matMul (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then (c1 : K) else c0)
-                 (matMul (matMul (fun _ _ => c1) (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then c1 else c0)) (fun _ _ => c1)) := by
-            rw [matMul_assoc, ← matMul_assoc (fun _ _ => c1)]
-      _ = matMul (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then (c1 : K) else c0) (matMul (idMat 1) (fun _ _ => c1)) := by
-            rw [hBA]
-      _ = matMul (fun (i : Fin 2) (_ : Fin 1) => if i.val = 0 then (c1 : K) else c0) (fun _ _ => c1) := by
-            rw [idMat_matMul]
-  · simp [matMul, sumFin, finList, sumList, c1_mul, cadd_0]
-  · simp [matMul, sumFin, finList, sumList, czero_mul, cadd_0]
+    simp [V, U, matMul, sumFin, finList, sumList, idMat, c1_mul, cmul_zero, cadd_0]
+  have hP00 : matMul U V ⟨0, by omega⟩ ⟨0, by omega⟩ = c1 := by
+    simp [U, V, matMul, sumFin, finList, sumList, c1_mul, cadd_0]
+  have hP_zero : ∀ j : Fin 4, j.val ≠ 0 → matMul U V j j = c0 := by
+    intro j hj
+    change ((if j.val = 0 then (c1 : K) else c0) ⊠ (if j.val < 3 then c1 else c0)) ⊞ c0 = c0
+    simp [hj, czero_mul, cadd_0]
+  refine ⟨hVU, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · calc matMul (matMul U V) (matMul U V)
+        = matMul U (matMul (matMul V U) V) := by rw [matMul_assoc, ← matMul_assoc V]
+      _ = matMul U (matMul (idMat 1) V) := by rw [hVU]
+      _ = matMul U V := by rw [idMat_matMul]
+  · change matMul U V ⟨0, by omega⟩ ⟨0, by omega⟩ ≠ c0
+    rw [hP00]; exact KField.one_ne_zero
+  · intro j hPj
+    have hj0 : j.val = 0 := by
+      cases Nat.eq_zero_or_pos j.val with
+      | inl h => exact h
+      | inr h =>
+        have hne : j.val ≠ 0 := by omega
+        exact absurd (hP_zero j hne) hPj
+    constructor
+    · show (if j.val < 3 then (c1 : K) else c0) ≠ c0
+      rw [hj0]; exact KField.one_ne_zero
+    · show (if j.val = 2 then 3 else 2) = 2
+      rw [hj0]; rfl
+  · refine ⟨⟨1, by omega⟩, ?_, ?_⟩
+    · exact ⟨by show (if (1 : Nat) < 3 then (c1 : K) else c0) ≠ c0; exact KField.one_ne_zero, rfl⟩
+    · intro h
+      have h10 : (⟨1, by omega⟩ : Fin 4).val ≠ 0 := by decide
+      exact h (hP_zero ⟨1, by omega⟩ h10)
+  · intro j hBj; exact hBj.1
+  · refine ⟨⟨2, by omega⟩, ?_, ?_⟩
+    · show (if (2 : Nat) < 3 then (c1 : K) else c0) ≠ c0; exact KField.one_ne_zero
+    · intro h; exact absurd h.2 (by decide)
+  · refine ⟨⟨3, by omega⟩, ?_⟩
+    show ¬ ((if (3 : Nat) < 3 then (c1 : K) else c0) ≠ c0)
+    intro h; exact h rfl
+
+/-! ### Witness 2: Epstein-Nguyen Example 5.6 over `𝔽₅` -/
 
 /-- Exact verification of Epstein-Nguyen Example 5.6 over `𝔽₅`:
-    `A = [1; 1; 0]`, `B = [3, 3, 3]`, `P = A·B`:
-    `B·A = [1]`, `P² = P`, `det P_{0,0} = 3 ≠ 0`, `det P_{1,1} = 3 ≠ 0`, `det P_{2,2} = 0`,
-    and `3 + 3 + 0 = 1` in `𝔽₅`, while `{2}` is a base of `I = (x⁵, y⁵, z⁵)` outside `P(P)`! -/
+    matrix splitting, principal-minor sum `3 + 3 + 0 = 1`, Frobenius identity `(a + b)^5 = a^5 + b^5`,
+    and `3^5 = 3` (showing `φ(z^5) = 3 t^5` generates `(t^5)`). -/
 theorem epstein_nguyen_example_5_6_F5 :
-    let A : Fin 3 → Fin 1 → Fin 5 := fun i _ => if i.val < 2 then ⟨1, by omega⟩ else ⟨0, by omega⟩
-    let B : Fin 1 → Fin 3 → Fin 5 := fun _ _ => ⟨3, by omega⟩
-    let P := matMul A B
-    matMul B A = idMat 1 ∧
+    let U : Fin 3 → Fin 1 → Fin 5 := fun i _ => if i.val < 2 then ⟨1, by omega⟩ else ⟨0, by omega⟩
+    let V : Fin 1 → Fin 3 → Fin 5 := fun _ _ => ⟨3, by omega⟩
+    let P := matMul U V
+    matMul V U = idMat 1 ∧
     matMul P P = P ∧
     P ⟨0, by omega⟩ ⟨0, by omega⟩ = ⟨3, by omega⟩ ∧
     P ⟨1, by omega⟩ ⟨1, by omega⟩ = ⟨3, by omega⟩ ∧
     P ⟨2, by omega⟩ ⟨2, by omega⟩ = ⟨0, by omega⟩ ∧
     ((P ⟨0, by omega⟩ ⟨0, by omega⟩ ⊞ P ⟨1, by omega⟩ ⟨1, by omega⟩) ⊞
-      P ⟨2, by omega⟩ ⟨2, by omega⟩) = (c1 : Fin 5) := by
-  refine ⟨?_, ?_, by decide, by decide, by decide, by decide⟩
+      P ⟨2, by omega⟩ ⟨2, by omega⟩) = (c1 : Fin 5) ∧
+    (∀ a b : Fin 5, f5Pow5 (f5Add a b) = f5Add (f5Pow5 a) (f5Pow5 b)) ∧
+    f5Pow5 ⟨3, by omega⟩ = ⟨3, by omega⟩ := by
+  refine ⟨?_, ?_, by decide, by decide, by decide, by decide, by decide, by decide⟩
   · funext i j; revert i j; decide
   · funext i j; revert i j; decide
 
-/-! ### Sharpness 2: Ungraded / `ℤ_{≥0}`-Graded Counterexample `K[t]/(t²) ↪ K[x,y]/(x²y)` -/
+/-! ### Witness 3: Ungraded / `ℤ_{≥0}`-Graded Obstruction `K[t]/(t²) ↪ K[x,y]/(x²y)` -/
 
-/-- Exact ring-homomorphism and retract verification for `A = K[t]/(t²) ↪ K[x,y]/(x² y)`:
-    Represent `A` as pairs `(a₀, a₁) : K × K` (standing for `a₀ + a₁ t` mod `t²`) and
-    polynomials in `K[x, y]` via bivariate evaluation of `θ(t) = x·y`, `φ(x) = t`, `φ(y) = 1`.
-    1. `φ(x² · y) = t² · 1 = 0` in `K[t]/(t²)` (so `φ` factors through `K[x,y]/(x² y)`).
-    2. `θ(t)² = x² y² = y · (x² y) ∈ (x² y)` (so `θ` factors through `K[t]/(t²)`).
-    3. `φ(θ(t)) = φ(x) · φ(y) = t · 1 = t` (exact retract!).
-    4. Every `S_W / I_W` for `W ⊆ {x, y}` fails to be isomorphic to `K[t]/(t²)`:
-       - `W = ∅, {x}, {y}` give `K, K[x], K[y]` which are REDUCED (every element with `z² = 0` is `0`),
-         whereas `t = (0, 1) ∈ K[t]/(t²)` is nonzero with `t² = 0`!
-       - `W = {x, y}` gives `K[x, y]/(x² y)` which has infinitely many linearly independent
-         powers `1, y, y², y³, ...` (whereas `dim_K K[t]/(t²) = 2`)! -/
 def dualMul {K : Type u} [CRing K] (a b : K × K) : K × K :=
   (a.1 ⊠ b.1, (a.1 ⊠ b.2) ⊞ (a.2 ⊠ b.1))
 
+/-- Exact dual-number retract, non-reducedness (`t ≠ 0`, `t² = 0`), and `ℤ_{≥0}`-grading arithmetic
+    supporting Theorem 5.1(ii). -/
 theorem ungraded_counterexample_exact {K : Type u} [KField K] :
     let t : K × K := (c0, c1)
     let oneA : K × K := (c1, c0)
     let zeroA : K × K := (c0, c0)
     let phi_x : K × K := t
     let phi_y : K × K := oneA
-    -- (1) φ(x² y) = 0 in K[t]/(t²)
     dualMul (dualMul phi_x phi_x) phi_y = zeroA ∧
-    -- (2) φ(θ(t)) = φ(x) · φ(y) = t
     dualMul phi_x phi_y = t ∧
-    -- (3) t ≠ 0 yet t² = 0 (non-reduced, ruling out W = ∅, {x}, {y})
     t ≠ zeroA ∧ dualMul t t = zeroA ∧
-    -- (4) Degree grading `deg(x) = 1, deg(y) = 0, deg(t) = 1` makes θ, φ, and I = (x² y) `ℤ_{≥0}`-homogeneous!
     (1 + 0 = 1 ∧ 2 * 1 + 0 = 2) := by
   refine ⟨?_, ?_, ?_, ?_, ⟨rfl, rfl⟩⟩
   · unfold dualMul; dsimp only
@@ -194,87 +203,77 @@ theorem ungraded_counterexample_exact {K : Type u} [KField K] :
       (by simp [czero_mul])
       (by simp [czero_mul, cmul_zero, c0_add])
 
-/-! ### Sharpness 3: Non-Local PID `ℤ` Counterexamples (Monic & Multigraded) -/
+/-! ### Witness 4: Non-Local PID `ℤ` Obstructions (Monic & `ℤ²`-Graded) -/
 
-/-- Over `ℤ` with `A = [1; -1]`, `B = [3, 2]` (representing `θ(y) = x₁ - x₂`, `φ(x₁) = 3y, φ(x₂) = 2y`):
-    1. `B · A = [1]` (exact graded `ℤ`-algebra retraction!).
-    2. For monic `I = (x₁, x₂)²`: `φ(x₁²) = 9y²`, `φ(x₁x₂) = 6y²`, `φ(x₂²) = 4y²`, and
-       `1 · 9 + (-2) · 4 = 1`, so `φ(I) = (y²)`; YET `¬ (9 ∣ 1)` and `¬ (4 ∣ 1)` in `ℤ`,
-       so NEITHER `{1}` NOR `{2}` is a base!
-    3. For `ℤ²`-graded `I = (2 x₁², 3 x₂², x₁ x₂)`: compatibility holds (`2 ∣ 18, 3 ∣ 18, 2 ∣ 12, 3 ∣ 12, 2 ∣ 6, 3 ∣ 6`),
-       and `φ(I) = (18 y², 12 y², 6 y²) = (6 y²)`, giving `|(R/J)₂| = 6 ∉ {0, 2, 3}` so
-       `R/J ≇ S_W / I_W` for EVERY `W ⊆ {1, 2}`! -/
+private theorem not_int_mul_eq (a b : Nat) (h1 : 0 < b) (h2 : b < a) :
+    ¬ ∃ k : Int, (a : Int) * k = (b : Int) := by
+  rintro ⟨k, hk⟩
+  cases k with
+  | ofNat n =>
+    cases n with
+    | zero =>
+      have h0 : (0 : Nat) = b := Int.ofNat.inj (by simpa using hk)
+      omega
+    | succ n =>
+      have hnat : a * (n + 1) = b := Int.ofNat.inj hk
+      have hge : a ≤ a * (n + 1) := Nat.le_mul_of_pos_right a (Nat.succ_pos n)
+      omega
+  | negSucc n =>
+    have hlt : Int.negSucc (a * n + (a - 1)) = Int.ofNat b := by
+      have : (a : Int) * Int.negSucc n = Int.negSucc (a * n + (a - 1)) := by
+        change Int.negOfNat (a * (n + 1)) = Int.negSucc (a * n + (a - 1))
+        have hEq : a * (n + 1) = (a * n + (a - 1)) + 1 := by
+          rw [Nat.mul_succ]; omega
+        rw [hEq]; rfl
+      rwa [this] at hk
+    cases hlt
+
+/-- Exact integer splitting, Bézout identity, divisibilities, and non-divisibility obstructions
+    supporting Theorem 5.1(iii) (both monic `(x₁,x₂)²` and `ℤ²`-graded `(2x₁², 3x₂², x₁x₂)`). -/
 theorem pid_Z_counterexamples :
-    let A : Fin 2 → Fin 1 → Int := fun i _ => if i.val = 0 then 1 else -1
-    let B : Fin 1 → Fin 2 → Int := fun _ j => if j.val = 0 then 3 else 2
-    matMul B A = idMat 1 ∧
-    -- Monic `I = (x₁, x₂)²`: `1 ∈ (9, 6, 4)` yet neither `9 ∣ 1` nor `4 ∣ 1` in `ℤ`!
+    let U : Fin 2 → Fin 1 → Int := fun i _ => if i.val = 0 then 1 else -1
+    let V : Fin 1 → Fin 2 → Int := fun _ j => if j.val = 0 then 3 else 2
+    matMul V U = idMat 1 ∧
     (1 * (3 * 3 : Int) + (-2) * (2 * 2) = 1) ∧
-    (¬ ∃ k : Int, 9 * k = 1) ∧
-    (¬ ∃ k : Int, 4 * k = 1) ∧
-    -- `ℤ²`-graded `I = (2 x₁², 3 x₂², x₁ x₂)`: compatibility and `φ(I) = (6 y²)`!
+    (¬ ∃ k : Int, (9 : Int) * k = 1) ∧
+    (¬ ∃ k : Int, (4 : Int) * k = 1) ∧
     ((2 : Int) ∣ 18 ∧ (3 : Int) ∣ 18 ∧ (2 : Int) ∣ 12 ∧ (3 : Int) ∣ 12 ∧ (2 : Int) ∣ 6 ∧ (3 : Int) ∣ 6) ∧
     ((6 : Int) ∣ 18 ∧ (6 : Int) ∣ 12 ∧ (6 : Int) ∣ 6) ∧
-    ((6 : Nat) ≠ 0 ∧ (6 : Nat) ≠ 2 ∧ (6 : Nat) ≠ 3) := by
-  refine ⟨?_, rfl, ?_, ?_, ?_, ?_, ⟨by decide, by decide, by decide⟩⟩
-  · funext i j
-    have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
-    have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
-    subst hi; subst hj
-    rfl
-  · rintro ⟨k, hk⟩
-    cases k with
-    | ofNat n =>
-      cases n with
-      | zero => exact absurd hk (by decide)
-      | succ n =>
-        have hnat : 9 * (n + 1) = 1 := Int.ofNat.inj hk
-        exact absurd hnat (by omega)
-    | negSucc n =>
-      have hlt : Int.negSucc (9 * n + 8) = Int.ofNat 1 := by
-        have : (9 : Int) * Int.negSucc n = Int.negSucc (9 * n + 8) := by
-          change Int.negOfNat (9 * (n + 1)) = Int.negSucc (9 * n + 8)
-          have h1 : 9 * (n + 1) = (9 * n + 8) + 1 := by omega
-          rw [h1]; rfl
-        rwa [this] at hk
-      cases hlt
-  · rintro ⟨k, hk⟩
-    cases k with
-    | ofNat n =>
-      cases n with
-      | zero => exact absurd hk (by decide)
-      | succ n =>
-        have hnat : 4 * (n + 1) = 1 := Int.ofNat.inj hk
-        exact absurd hnat (by omega)
-    | negSucc n =>
-      have hlt : Int.negSucc (4 * n + 3) = Int.ofNat 1 := by
-        have : (4 : Int) * Int.negSucc n = Int.negSucc (4 * n + 3) := by
-          change Int.negOfNat (4 * (n + 1)) = Int.negSucc (4 * n + 3)
-          have h1 : 4 * (n + 1) = (4 * n + 3) + 1 := by omega
-          rw [h1]; rfl
-        rwa [this] at hk
-      cases hlt
-  · refine ⟨⟨9, rfl⟩, ⟨6, rfl⟩, ⟨6, rfl⟩, ⟨4, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩⟩
-  · refine ⟨⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩⟩
+    (¬ ∃ k : Int, (18 : Int) * k = 6) ∧
+    (¬ ∃ k : Int, (12 : Int) * k = 6) ∧
+    ((6 : Nat) ≠ 1 ∧ (6 : Nat) ≠ 2 ∧ (6 : Nat) ≠ 3) := by
+  refine ⟨?_, rfl,
+    not_int_mul_eq 9 1 (by omega) (by omega),
+    not_int_mul_eq 4 1 (by omega) (by omega),
+    ⟨⟨9, rfl⟩, ⟨6, rfl⟩, ⟨6, rfl⟩, ⟨4, rfl⟩, ⟨3, rfl⟩, ⟨2, rfl⟩⟩,
+    ⟨⟨3, rfl⟩, ⟨2, rfl⟩, ⟨1, rfl⟩⟩,
+    not_int_mul_eq 18 6 (by omega) (by omega),
+    not_int_mul_eq 12 6 (by omega) (by omega),
+    ⟨by decide, by decide, by decide⟩⟩
+  funext i j
+  have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
+  have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
+  subst hi; subst hj
+  rfl
 
-/-! ### Sharpness 4: Non-Local Artinian Ring `K × K` with Monic Irreducible Ideal `I = (x₁², x₂³)` -/
+/-! ### Witness 5: Non-Local Artinian Ring `K × K` with Monic Pure-Power Ideal `(x₁², x₂³)` -/
 
-/-- Over `K × K` (any field `K`), `A = [(1,0); (0,1)]`, `B = [(1,0), (0,1)]`, `P = diag((1,0), (0,1))`:
-    1. `B · A = [(1, 1)] = I₁` (rank-1 free retract!).
-    2. `P_{0,0} = (1, 0)` and `P_{1,1} = (0, 1)` sum to `(1, 1) = 1_{K×K}`, yet NEITHER is a unit in `K × K`!
-    3. For monic irreducible `I = (x₁², x₂³)`, in `R/J ≅ K[y]/(y²) × K[y]/(y³)` we have
-       `y² = (0, y²) ≠ 0` and `(1, 0) · y² = 0`, whereas in `S_{1}/I_{1} = (K×K)[x₁]/(x₁²)`
-       we have `x₁² = 0`, and in `S_{2}/I_{2} = (K×K)[x₂]/(x₂³)` the element `x₂²` has annihilator `0`! -/
+/-- Exact splitting, non-invertibility of orthogonal idempotents `e₁, e₂`, and complementary
+    nonzero annihilations supporting Theorem 5.1(iv). -/
 theorem nonlocal_product_ring_counterexample {K : Type u} [KField K] :
     let e1 : K × K := (c1, c0)
     let e2 : K × K := (c0, c1)
-    let A : Fin 2 → Fin 1 → K × K := fun i _ => if i.val = 0 then e1 else e2
-    let B : Fin 1 → Fin 2 → K × K := fun _ j => if j.val = 0 then e1 else e2
-    matMul B A = idMat 1 ∧
+    let U : Fin 2 → Fin 1 → K × K := fun i _ => if i.val = 0 then e1 else e2
+    let V : Fin 1 → Fin 2 → K × K := fun _ j => if j.val = 0 then e1 else e2
+    matMul V U = idMat 1 ∧
     e1 ⊞ e2 = (c1 : K × K) ∧
     ¬ IsUnit e1 ∧
-    ¬ IsUnit e2 := by
-  refine ⟨?_, ?_, ?_, ?_⟩
+    ¬ IsUnit e2 ∧
+    e1 ≠ (c0 : K × K) ∧
+    e2 ≠ (c0 : K × K) ∧
+    e2 ⊠ e1 = (c0 : K × K) ∧
+    e1 ⊠ e2 = (c0 : K × K) := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · funext i j
     have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
     have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
@@ -296,31 +295,216 @@ theorem nonlocal_product_ring_counterexample {K : Type u} [KField K] :
     change c0 ⊠ b1 = c1 at h1
     rw [czero_mul] at h1
     exact KField.one_ne_zero h1.symm
+  · intro h; exact KField.one_ne_zero (congrArg Prod.fst h)
+  · intro h; exact KField.one_ne_zero (congrArg Prod.snd h)
+  · exact Prod.ext (czero_mul c1) (cmul_zero c1)
+  · exact Prod.ext (cmul_zero c1) (czero_mul c1)
 
-/-! ### Sharpness 5: Non-Monomial Homogeneous Ideal `I = ((x₁ + x₂)²)` (Arbitrary Characteristic!) -/
+/-! ### Witness 6: Non-Monomial Homogeneous Ideal `((x₁ + x₂)²)` via Formal Polynomial Substitution -/
 
-/-- Over ANY field `K` (including `char K = 2`!):
-    For `S = K[x₁, x₂]`, `I = ((x₁ + x₂)²) ⊆ (S_+)²`, `θ(y) = x₁ + x₂`, `φ(x₁) = y, φ(x₂) = 0`:
-    1. `A = [1; 1]`, `B = [1, 0]` satisfies `B · A = I₁`.
-    2. `φ((x₁ + x₂)²) = y²` (compatible: `φ(I) = (y²)`).
-    3. `I ∩ K[x₁] = (0)` and `I ∩ K[x₂] = (0)`: setting `x₂ = 0` sends `(x₁ + x₂)² ↦ x₁² ≠ 0`,
-       and no nonzero multiple `g(x₁, x₂) · (x₁ + x₂)²` can lie in `K[x₁]` (evaluating at `x₁ = 0`
-       or comparing degrees in `x₂`, every nonzero multiple of `(x₁ + x₂)²` has `x₂`-degree `≥ 2`!).
-    Formalized cleanly via coefficient degree / evaluation! -/
+/-- Alternating sign `(-1)^j` in any commutative ring `K`. -/
+def altSign {K : Type u} [CRing K] : Nat → K
+  | 0 => c1
+  | j + 1 => ⊟ (altSign j)
+
+theorem altSign_succ {K : Type u} [CRing K] (j : Nat) :
+    altSign (K := K) (j + 1) = ⊟ (altSign j) := rfl
+
+/-- Formal coefficient-level multiplication of a bivariate polynomial `g : Nat → Nat → K`
+    by `(x₁ + x₂)² = x₁² + 2 x₁ x₂ + x₂²`. -/
+def mulBySumSq {K : Type u} [CRing K] (g : Nat → Nat → K) (a b : Nat) : K :=
+  (if a ≥ 2 then g (a - 2) b else c0)
+  ⊞ (if a ≥ 1 ∧ b ≥ 1 then (g (a - 1) (b - 1) ⊞ g (a - 1) (b - 1)) else c0)
+  ⊞ (if b ≥ 2 then g a (b - 2) else c0)
+
+/-- Formal substitution `x₂ ↦ -x₁` sending a bivariate polynomial `h : Nat → Nat → K` to the
+    univariate polynomial whose degree-`d` coefficient is `∑_{j=0}^{d} (-1)^j h(d - j, j)`. -/
+def subX2NegX1Aux {K : Type u} [CRing K] (h : Nat → Nat → K) (d : Nat) : Nat → K
+  | 0 => h d 0
+  | k + 1 => subX2NegX1Aux h d k ⊞ (altSign (k + 1) ⊠ h (d - (k + 1)) (k + 1))
+
+def subX2NegX1 {K : Type u} [CRing K] (h : Nat → Nat → K) (d : Nat) : K :=
+  subX2NegX1Aux h d d
+
+/-- Embed a univariate polynomial `f : Nat → K` into `K[x₁, x₂]` as `f(x₁)`. -/
+def embedX1 {K : Type u} [CRing K] (f : Nat → K) (a b : Nat) : K :=
+  if b = 0 then f a else c0
+
+private theorem subX2NegX1Aux_embedX1 {K : Type u} [CRing K] (f : Nat → K) (d k : Nat) :
+    subX2NegX1Aux (embedX1 f) d k = f d := by
+  induction k with
+  | zero => simp [subX2NegX1Aux, embedX1]
+  | succ k ih =>
+    simp only [subX2NegX1Aux, ih, embedX1]
+    simp [cmul_zero, cadd_0]
+
+private theorem altSign_mul_add_succ {K : Type u} [CRing K] (j : Nat) (x : K) :
+    (altSign j ⊠ x) ⊞ (altSign (j + 1) ⊠ x) = c0 := by
+  rw [altSign_succ, cneg_mul, cadd_neg]
+
+private theorem cadd_rearr_full {K : Type u} [CRing K] (a b c d e : K) :
+    ((a ⊞ b) ⊞ ((c ⊞ (d ⊞ d)) ⊞ e)) =
+      (((a ⊞ d) ⊞ (b ⊞ e)) ⊞ (c ⊞ d)) := by
+  have h1 : (a ⊞ b) ⊞ ((c ⊞ (d ⊞ d)) ⊞ e) = (a ⊞ (b ⊞ e)) ⊞ (c ⊞ (d ⊞ d)) := by
+    rw [cadd_comm (c ⊞ (d ⊞ d)) e, ← cadd_assoc (a ⊞ b) e, cadd_assoc a b e]
+  have h2 : c ⊞ (d ⊞ d) = d ⊞ (c ⊞ d) := by
+    rw [cadd_comm c (d ⊞ d), cadd_assoc d d c, cadd_comm d c]
+  have h3 : (a ⊞ (b ⊞ e)) ⊞ d = (a ⊞ d) ⊞ (b ⊞ e) := by
+    rw [cadd_assoc a (b ⊞ e) d, cadd_comm (b ⊞ e) d, ← cadd_assoc a d (b ⊞ e)]
+  rw [h1, h2, ← cadd_assoc (a ⊞ (b ⊞ e)) d (c ⊞ d), h3]
+
+private def gOpt {K : Type u} [CRing K] (g : Nat → Nat → K) (d k : Nat) : K :=
+  if d ≥ k + 2 then g (d - k - 2) k else c0
+
+private def gPrev {K : Type u} [CRing K] (g : Nat → Nat → K) (d k : Nat) : K :=
+  if k ≥ 1 then gOpt g d (k - 1) else c0
+
+private theorem my_if_pos {α : Sort u} {p : Prop} [Decidable p] {a b : α} (h : p) :
+    (if p then a else b) = a := by
+  split
+  · rfl
+  · contradiction
+
+private theorem my_if_neg {α : Sort u} {p : Prop} [Decidable p] {a b : α} (h : ¬ p) :
+    (if p then a else b) = b := by
+  split
+  · contradiction
+  · rfl
+
+private theorem mulBySumSq_step {K : Type u} [CRing K] (g : Nat → Nat → K) (d k : Nat)
+    (hkd : k + 1 ≤ d) :
+    mulBySumSq g (d - (k + 1)) (k + 1) =
+      (gOpt g d (k + 1) ⊞ (gOpt g d k ⊞ gOpt g d k)) ⊞ gPrev g d k := by
+  unfold mulBySumSq gPrev
+  have h1 : (d - (k + 1) ≥ 2) ↔ (d ≥ k + 1 + 2) := by
+    change 2 ≤ d - (k + 1) ↔ k + 1 + 2 ≤ d
+    rw [Nat.le_sub_iff_add_le hkd, Nat.add_comm 2 (k + 1)]
+  have h2 : (d - (k + 1) ≥ 1 ∧ k + 1 ≥ 1) ↔ (d ≥ k + 2) := by
+    constructor
+    · intro h
+      have hle1 : 1 + (k + 1) ≤ d := (Nat.le_sub_iff_add_le hkd).mp h.1
+      rw [Nat.add_comm 1 (k + 1), Nat.add_assoc] at hle1
+      exact hle1
+    · intro h
+      refine ⟨(Nat.le_sub_iff_add_le hkd).mpr ?_, Nat.succ_le_succ (Nat.zero_le k)⟩
+      rw [Nat.add_comm 1 (k + 1), Nat.add_assoc]
+      exact h
+  have h3 : (k + 1 ≥ 2) ↔ (k ≥ 1) := Nat.succ_le_succ_iff
+  have e1 : d - (k + 1) - 1 = d - k - 2 := by
+    rw [Nat.sub_sub, Nat.sub_sub, Nat.add_assoc]
+  have e2 : k + 1 - 1 = k := Nat.add_sub_cancel k 1
+  have e4 : k + 1 - 2 = k - 1 := by
+    cases k with
+    | zero => rfl
+    | succ m => rfl
+  have hterm1 : (if d - (k + 1) ≥ 2 then g (d - (k + 1) - 2) (k + 1) else c0) =
+      gOpt g d (k + 1) := by
+    unfold gOpt
+    rcases Decidable.em (d ≥ k + 1 + 2) with h | h
+    · rw [my_if_pos (h1.mpr h), my_if_pos h]
+    · rw [my_if_neg (fun hx => h (h1.mp hx)), my_if_neg h]
+  have hterm2 : (if d - (k + 1) ≥ 1 ∧ k + 1 ≥ 1
+      then g (d - (k + 1) - 1) (k + 1 - 1) ⊞ g (d - (k + 1) - 1) (k + 1 - 1) else c0) =
+      (gOpt g d k ⊞ gOpt g d k) := by
+    unfold gOpt
+    rcases Decidable.em (d ≥ k + 2) with h | h
+    · rw [my_if_pos (h2.mpr h), my_if_pos h, e1, e2]
+    · rw [my_if_neg (fun hx => h (h2.mp hx)), my_if_neg h, c0_add]
+  have hterm3 : (if k + 1 ≥ 2 then g (d - (k + 1)) (k + 1 - 2) else c0) =
+      (if k ≥ 1 then gOpt g d (k - 1) else c0) := by
+    unfold gOpt
+    rcases Decidable.em (k ≥ 1) with hk | hk
+    · have hdk : d ≥ k - 1 + 2 := by
+        cases k with
+        | zero => cases hk
+        | succ m => exact hkd
+      have e3 : d - (k + 1) = d - (k - 1) - 2 := by
+        rw [Nat.sub_sub]
+        cases k with
+        | zero => cases hk
+        | succ m => rfl
+      rw [my_if_pos (h3.mpr hk), my_if_pos hk, my_if_pos hdk, e3, e4]
+    · rw [my_if_neg (fun hx => hk (h3.mp hx)), my_if_neg hk]
+  rw [hterm1, hterm2, hterm3]
+
+/-- Formal telescoping identity: for EVERY bivariate polynomial `g` and every degree `d`,
+    substituting `x₂ ↦ -x₁` into `g(x₁, x₂) · (x₁ + x₂)²` yields `0` in `K[x₁]`!
+    Valid over EVERY commutative ring `K` (including finite fields `𝔽_q` and `char K = 2`). -/
+private theorem subX2NegX1Aux_mulBySumSq_invariant {K : Type u} [CRing K]
+    (g : Nat → Nat → K) (d : Nat) :
+    ∀ k : Nat, k ≤ d →
+      subX2NegX1Aux (mulBySumSq g) d k =
+        (altSign k ⊠ gOpt g d k) ⊞ (altSign k ⊠ gPrev g d k) := by
+  intro k
+  induction k with
+  | zero =>
+    intro _
+    unfold subX2NegX1Aux mulBySumSq gOpt gPrev altSign
+    have h0 : ¬ (0 ≥ 1) := Nat.not_succ_le_zero 0
+    have h02 : ¬ (0 ≥ 2) := Nat.not_succ_le_zero 1
+    have h0and : ¬ (d ≥ 1 ∧ 0 ≥ 1) := fun h => h0 h.2
+    rw [my_if_neg h0and, my_if_neg h02, my_if_neg h0, c1_mul, cmul_zero, cadd_0, cadd_0, cadd_0]
+    have hd0 : d - 0 - 2 = d - 2 := rfl
+    have hd2 : (d ≥ 2) ↔ (d ≥ 0 + 2) := by
+      change 2 ≤ d ↔ 0 + 2 ≤ d
+      rw [Nat.zero_add]
+    rcases Decidable.em (d ≥ 2) with h | h
+    · rw [my_if_pos h, my_if_pos (hd2.mp h), hd0]
+    · rw [my_if_neg h, my_if_neg (fun hx => h (hd2.mpr hx))]
+  | succ k ih =>
+    intro hkd
+    have hle : k ≤ d := Nat.le_of_succ_le hkd
+    simp only [subX2NegX1Aux, ih hle]
+    rw [mulBySumSq_step g d k hkd]
+    have hprev : gPrev g d (k + 1) = gOpt g d k := by
+      unfold gPrev
+      have hge1 : k + 1 ≥ 1 := Nat.succ_le_succ (Nat.zero_le k)
+      rw [my_if_pos hge1]
+      rfl
+    rw [hprev, cmul_add, cmul_add, cmul_add, cadd_rearr_full,
+        altSign_mul_add_succ, altSign_mul_add_succ, c0_add, c0_add]
+
+theorem subX2NegX1_mulBySumSq {K : Type u} [CRing K] (g : Nat → Nat → K) (d : Nat) :
+    subX2NegX1 (mulBySumSq g) d = c0 := by
+  unfold subX2NegX1
+  rw [subX2NegX1Aux_mulBySumSq_invariant g d d (Nat.le_refl d)]
+  have h1 : gOpt g d d = c0 := by
+    unfold gOpt
+    exact my_if_neg (Nat.not_le_of_gt (Nat.lt_succ_of_lt (Nat.lt_succ_self d)))
+  have h2 : gPrev g d d = c0 := by
+    unfold gPrev gOpt
+    rcases Decidable.em (d ≥ 1) with hd | hd
+    · have hnot : ¬ (d ≥ d - 1 + 2) := by
+        cases d with
+        | zero => cases hd
+        | succ m => exact Nat.not_le_of_gt (Nat.lt_succ_self (m + 1))
+      rw [my_if_pos hd, my_if_neg hnot]
+    · rw [my_if_neg hd]
+  rw [h1, h2, cmul_zero, c0_add]
+
+/-- Over ANY field `K` (arbitrary characteristic, including finite fields `𝔽_q` and `char K = 2`):
+    1. `U = (1, 1)^T`, `V = (1, 0)` satisfies `V · U = I₁`,
+    2. For ANY formal bivariate polynomial `g` and ANY univariate polynomial `f ∈ K[x₁]`,
+       if `f(x₁) = g(x₁, x₂) · (x₁ + x₂)²` as formal polynomials, then `f = 0` identically
+       (every coefficient `f d = c0`), proving `((x₁ + x₂)²) ∩ K[x₁] = (0)`! -/
 theorem non_monomial_homogeneous_no_base {K : Type u} [KField K] :
-    let A : Fin 2 → Fin 1 → K := fun _ _ => c1
-    let B : Fin 1 → Fin 2 → K := fun _ j => if j.val = 0 then c1 else c0
-    matMul B A = idMat 1 ∧
-    -- Evaluation check: if `f(x₁) = g(x₁, x₂) · (x₁ + x₂)²` depends only on `x₁`,
-    -- evaluating at `x₂ = -x₁` gives `f(x₁) = g(x₁, -x₁) · 0 = 0`!
-    (∀ x₁ : K, (x₁ ⊞ (⊟x₁)) ⊠ (x₁ ⊞ (⊟x₁)) = c0) := by
+    let U : Fin 2 → Fin 1 → K := fun _ _ => c1
+    let V : Fin 1 → Fin 2 → K := fun _ j => if j.val = 0 then c1 else c0
+    matMul V U = idMat 1 ∧
+    (∀ (f : Nat → K) (g : Nat → Nat → K),
+      (∀ a b, embedX1 f a b = mulBySumSq g a b) → ∀ d, f d = c0) := by
   refine ⟨?_, ?_⟩
   · funext i j
     have hi : i = ⟨0, by omega⟩ := Fin.ext (by omega)
     have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
     subst hi; subst hj
     simp [matMul, sumFin, finList, sumList, idMat, c1_mul, czero_mul, cadd_0]
-  · intro x₁
-    rw [cadd_neg, czero_mul]
+  · intro f g hfg d
+    have hsub : subX2NegX1 (embedX1 f) d = subX2NegX1 (mulBySumSq g) d := by
+      have hfun : embedX1 f = mulBySumSq g := by
+        funext a b; exact hfg a b
+      rw [hfun]
+    rw [subX2NegX1, subX2NegX1Aux_embedX1] at hsub
+    rw [hsub, subX2NegX1_mulBySumSq]
 
 end MonomialRetracts
